@@ -20,6 +20,8 @@
 <item drawable="ic_samsung_wallet"/>
 <item drawable="ic_smartthings"/>
 <item drawable="ic_bixby"/>
+<item drawable="ic_links_icon"/>
+<item drawable="ic_cartella"/>
 <category title="Google, web e intelligenza artificiale"/>
 <item drawable="ic_google"/>
 <item drawable="ic_google_play_store"/>

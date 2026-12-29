@@ -23,7 +23,7 @@ public class Gallery extends Activity {
       java.net.HttpURLConnection c=null;
       try{
         c=(java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/"+project+"/releases?per_page=100").openConnection();
-        c.setConnectTimeout(10000);c.setReadTimeout(16000);c.setRequestProperty("User-Agent","Links-Icon");
+        c.setConnectTimeout(10000);c.setReadTimeout(20000);c.setRequestProperty("User-Agent","Links-Icon");
         List<String> versions=Versions.list(new org.json.JSONArray(new String(Pack.bytes(c.getInputStream(),5000000),"UTF-8")));
         if(versions.isEmpty())throw new IOException();
         String[] labels=new String[versions.size()];
@@ -47,7 +47,7 @@ public class Gallery extends Activity {
   void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.6";}
+    catch(Exception e){return "1.10";}
   }
   void updates(boolean manual){
     android.content.SharedPreferences prefs=getSharedPreferences("studio",0);
@@ -84,7 +84,8 @@ public class Gallery extends Activity {
       finally{if(c!=null)c.disconnect();}
     }).start();
   }
-  int pink = 0xffffbad5, white = 0xfffff3ee, bg = 0xff1d1525, card = 0xff322438;
+  int pink=Ui.ROSE, white=Ui.TEXT, bg=Ui.BG, card=Ui.CARD;
+  TextView studioShortcut;
   int cat = 0, pending;
   String[] labels = {
     "Tutte",
@@ -146,11 +147,12 @@ public class Gallery extends Activity {
                       .contains(Data.ids[i])))
           && Data.names[i].toLowerCase(Locale.ROOT).contains(q)) items.add(i);
     for (int j = 0; j < 9; j++) {
-      chips[j].setBackground(box(j == cat ? pink : card));
+      chips[j].setBackground(Ui.tap(this,j == cat ? pink : card,22));
+      chips[j].setSelected(j==cat);
       chips[j].setTextColor(j == cat ? bg : white);
     }
     count.setText(
-        items.size() == 0 ? "Nessun risultato" : items.size() + " / " + Data.names.length);
+        items.size() == 0 ? "Nessun risultato" : items.size()==Data.names.length?items.size()+" icone":items.size()+" di "+Data.names.length+" icone");
     adapter.notifyDataSetChanged();
     grid.setSelection(0);
   }
@@ -175,10 +177,10 @@ public class Gallery extends Activity {
             tile = new LinearLayout(Gallery.this);
             tile.setOrientation(1);
             tile.setGravity(17);
-            tile.setBackground(box(card));
-            tile.addView(new ImageView(Gallery.this), -1, dp(114));
+            tile.setBackground(Ui.surface(Gallery.this,card,22));tile.setPadding(dp(6),dp(10),dp(6),dp(3));
+            tile.addView(new ImageView(Gallery.this), -1, dp(94));
             TextView t = text("", 12, white);
-            t.setMaxLines(2);
+            t.setTypeface(Typeface.create("sans-serif-medium",0));t.setMaxLines(2);
             t.setEllipsize(TextUtils.TruncateAt.END);
             tile.addView(t, -1, dp(40));
           }
@@ -218,19 +220,22 @@ public class Gallery extends Activity {
     logo.setImageResource(R.drawable.arcana);
     bar.addView(logo, dp(56), dp(56));
     TextView title = text("Links Icon", 23, white);
-    title.setTypeface(Typeface.SERIF, Typeface.BOLD);
+    title.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
     LinearLayout heading = new LinearLayout(this);
     heading.setOrientation(LinearLayout.VERTICAL);
-    heading.addView(title, -1, -2);
+    heading.setPadding(dp(12),0,0,0);title.setGravity(Gravity.START);heading.addView(title,-1,-2);
 
     bar.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-    count = text("", 13, pink);
+    count = text("", 13, Ui.MUTED);count.setGravity(Gravity.START);
     LinearLayout actions = new LinearLayout(this);
-    actions.setOrientation(LinearLayout.VERTICAL);
+    actions.setOrientation(LinearLayout.HORIZONTAL);
+    studioShortcut=text("Studio",14,pink);studioShortcut.setBackground(Ui.tap(this,card,17));
+    studioShortcut.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));
+    LinearLayout.LayoutParams st=new LinearLayout.LayoutParams(dp(66),dp(48));st.setMarginEnd(dp(6));actions.addView(studioShortcut,st);
     TextView credits = text("Crediti", 14, pink);
-    credits.setBackground(box(card));
+    credits.setBackground(Ui.tap(this,card,17));
     credits.setOnClickListener(v -> showCredits());
-    actions.addView(credits, dp(76), dp(48));
+    actions.addView(credits, dp(64), dp(48));
     bar.addView(actions);
 
     heading.addView(count, -1, -2);
@@ -238,7 +243,7 @@ public class Gallery extends Activity {
     LinearLayout shortcuts=new LinearLayout(this);
     for(int i=0;i<2;i++){
       TextView action=text(i==0?"Apri Theme Park":"Aggiornamenti",15,i==0?bg:pink);
-      action.setBackground(box(i==0?pink:card));
+      action.setTypeface(Typeface.create("sans-serif-medium",0));action.setBackground(Ui.tap(this,i==0?pink:card,17));
       if(i==0)action.setOnClickListener(v->{
         Intent launch=getPackageManager().getLaunchIntentForPackage("com.samsung.android.themedesigner");
         if(launch!=null)startActivity(launch);
@@ -246,17 +251,23 @@ public class Gallery extends Activity {
           .setMessage("Apri Good Lock → Theme Park → Icone. Crea o modifica un tema, scegli Iconpack → "+(Studio.syncPack(this)?"Links Icon Pack":"Links Icon")+", salva e applica.")
           .setPositiveButton("OK",null).show();
       });
-      else action.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Aggiornamenti").setItems(new String[]{"Verifica aggiornamenti","Scegli versione APK"},(d,choice)->{if(choice==0)updates(true);else history();}).show());
-      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(46),1);
-      lp.setMargins(dp(3),dp(4),dp(3),dp(4));shortcuts.addView(action,lp);
+      else action.setOnClickListener(v->{
+        LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(18),dp(8),dp(18),dp(6));
+        AlertDialog menu=new AlertDialog.Builder(this).setTitle("Aggiornamenti").setView(l).setNegativeButton("Chiudi",null).create();
+        Ui.menuItem(l,R.drawable.ic_links_icon,"Cerca aggiornamenti","Versione installata · "+version(),()->{menu.dismiss();updates(true);});
+        Ui.menuItem(l,R.drawable.ic_archivio,"Scegli versione APK","Sfoglia le release disponibili",()->{menu.dismiss();history();});
+        menu.show();
+      });
+      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(49),1);
+      lp.setMargins(dp(2),dp(12),dp(2),dp(10));shortcuts.addView(action,lp);
     }
     root.addView(shortcuts);
     query = new EditText(this);
-    query.setHint("Cerca un’app");
+    Ui.search(query,"Cerca un’app");
     query.setHintTextColor(0xffcbafc3);
     query.setTextColor(white);
     query.setSingleLine();
-    query.setBackground(box(card));
+
     query.setPadding(dp(16), 0, dp(12), 0);
     query.setId(123);
     root.addView(query, -1, dp(48));
@@ -280,7 +291,8 @@ public class Gallery extends Activity {
     root.addView(scroll, -1, dp(60));
     grid = new GridView(this);
     grid.setNumColumns(GridView.AUTO_FIT);
-    grid.setColumnWidth(dp(116));
+    grid.setColumnWidth(dp(99));
+    grid.setVerticalScrollBarEnabled(false);grid.setPadding(0,0,0,dp(14));grid.setClipToPadding(false);
     grid.setHorizontalSpacing(dp(7));
     grid.setVerticalSpacing(dp(8));
     grid.setAdapter(adapter);
@@ -305,23 +317,23 @@ public class Gallery extends Activity {
     LinearLayout panel = new LinearLayout(this);
     panel.setOrientation(LinearLayout.VERTICAL);
     panel.setGravity(Gravity.CENTER);
-    panel.setBackgroundColor(bg);
+    panel.setBackgroundColor(Color.TRANSPARENT);
     panel.setPadding(dp(16), dp(18), dp(16), dp(18));
     ImageView emblem = new ImageView(this);
     emblem.setImageResource(R.drawable.arcana);
     panel.addView(emblem, dp(100), dp(100));
     TextView name = text("Links Icon", 24, white);
-    name.setTypeface(Typeface.SERIF, Typeface.BOLD);
+    name.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
     panel.addView(name);
     TextView version=text("Versione "+version(),16,pink);
     if(getSharedPreferences("studio",0).getBoolean("developer",false)){
       Button studio=new Button(this);studio.setText("Studio sviluppatore");
-      studio.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));panel.addView(studio);
+      studio.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));panel.addView(studio,-1,dp(50));
     }
     int[] taps={0};
     version.setOnClickListener(v->{if(getSharedPreferences("studio",0).getBoolean("developer",false)||++taps[0]==7){taps[0]=0;getSharedPreferences("studio",0).edit().putBoolean("developer",true).apply();Toast.makeText(this,"Modalità sviluppatore attiva",Toast.LENGTH_SHORT).show();startActivity(new Intent(this,Studio.class));}});
     panel.addView(version,-1,dp(48));
-    Button check=new Button(this);check.setText("Verifica aggiornamenti");check.setOnClickListener(v->updates(true));panel.addView(check);
+    Button check=new Button(this);check.setText("Verifica aggiornamenti");check.setOnClickListener(v->updates(true));panel.addView(check,-1,dp(50));
     panel.addView(text("Linkswitch19 · 2026", 18, pink), -1, dp(42));
     TextView link = text(profile, 14, white);
     link.setTextIsSelectable(true);
@@ -469,5 +481,10 @@ public class Gallery extends Activity {
     }
     Toast.makeText(this, "PNG salvato", 0).show();
   }
-  protected void onResume(){super.onResume();Studio.syncPack(this);}
+  void shortcut(int width){
+    boolean enabled=getSharedPreferences("studio",0).getBoolean("developer",false);
+    studioShortcut.setVisibility(enabled&&width>=355?View.VISIBLE:View.GONE);
+  }
+  public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);shortcut(c.screenWidthDp);}
+  protected void onResume(){super.onResume();Studio.syncPack(this);shortcut(getResources().getConfiguration().screenWidthDp);}
 }

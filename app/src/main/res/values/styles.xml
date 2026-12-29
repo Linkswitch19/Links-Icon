@@ -1,0 +1,57 @@
+<resources>
+    <style name="Links" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#17131F</item>
+        <item name="android:colorAccent">#FFB6D1</item>
+        <item name="android:colorControlActivated">#FFB6D1</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">#FFF5FA</item>
+        <item name="android:textColorSecondary">#CFBFD4</item>
+        <item name="android:alertDialogTheme">@style/LinksDialog</item>
+        <item name="android:editTextStyle">@style/LinksField</item>
+        <item name="android:buttonStyle">@style/LinksButton</item>
+        <item name="android:navigationBarColor">#17131F</item>
+        <item name="android:statusBarColor">#17131F</item>
+    </style>
+    <style name="FolderHost" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:alertDialogTheme">@style/LinksDialog</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:editTextStyle">@style/LinksField</item>
+        <item name="android:colorAccent">#FFB6D1</item>
+    </style>
+    <style name="LinksDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_surface</item>
+        <item name="android:windowElevation">14dp</item>
+        <item name="android:backgroundDimAmount">0.58</item>
+        <item name="android:colorAccent">#FFB6D1</item>
+        <item name="android:colorControlActivated">#FFB6D1</item>
+        <item name="android:colorBackground">#241E2E</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">#FFF5FA</item>
+        <item name="android:textColorSecondary">#CFBFD4</item>
+        <item name="android:buttonBarButtonStyle">@style/LinksAction</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/LinksAction</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/LinksAction</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/LinksAction</item>
+        <item name="android:listDivider">@null</item>
+    </style>
+    <style name="LinksAction" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#FFBDD7</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+    <style name="LinksButton" parent="@style/LinksAction">
+        <item name="android:background">@drawable/soft_button</item>
+        <item name="android:paddingHorizontal">12dp</item>
+    </style>
+    <style name="LinksField" parent="@android:style/Widget.Material.EditText">
+        <item name="android:background">@drawable/input_surface</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">#FFF5FA</item>
+        <item name="android:textColorHint">#BDAFC8</item>
+    </style>
+</resources>

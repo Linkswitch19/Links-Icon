@@ -19,16 +19,40 @@ public class Studio extends Activity {
   SharedPreferences prefs;
   LinkedHashMap<String,JSONObject> rows=new LinkedHashMap<>();
   ArrayList<String> keys=new ArrayList<>();
-  LinearLayout panel;
+  LinearLayout panel,body,content;
+  ScrollView controls;
+  void adapt(int width,int height){
+    boolean split=width>=660||(width>=540&&height<430);
+    body.setOrientation(split?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
+    controls.setLayoutParams(split?new LinearLayout.LayoutParams(dp(width>=720?284:240),-1):new LinearLayout.LayoutParams(-1,height<440?dp(108):-2));
+    content.setLayoutParams(split?new LinearLayout.LayoutParams(0,-1,1):new LinearLayout.LayoutParams(-1,0,1));
+    content.setPadding(split?dp(12):0,dp(6),0,0);
+    panel.setBackground(split?Ui.surface(this,0xff211a2c,22):null);
+    panel.setPadding(split?dp(10):0,dp(4),split?dp(10):0,dp(6));
+    for(int i=1;i<panel.getChildCount();i++){
+      LinearLayout row=(LinearLayout)panel.getChildAt(i);
+      row.setOrientation(split?1:0);
+      for(int k=0;k<row.getChildCount();k++){
+        LinearLayout.LayoutParams lp=split?new LinearLayout.LayoutParams(-1,-2):new LinearLayout.LayoutParams(0,-2,1);
+        lp.setMargins(dp(2),dp(3),dp(2),dp(3));row.getChildAt(k).setLayoutParams(lp);
+      }
+    }
+  }
+  public void onConfigurationChanged(android.content.res.Configuration c){
+    super.onConfigurationChanged(c);adapt(c.screenWidthDp,c.screenHeightDp);
+  }
   TextView info;
   ListView list;
   EditText search;
   String pending;
+  Developer dev;
   boolean busy;
   int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
   Button button(LinearLayout parent,String name,Runnable action){
     Button b=new Button(this);b.setText(name);b.setAllCaps(false);
-    android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setCornerRadius(dp(24));pill.setColor(parent.getChildCount()==0?0xffffc1d9:0xff46364f);b.setTextColor(parent.getChildCount()==0?0xff341528:0xffffedf7);b.setBackground(pill);b.setMinHeight(dp(48));b.setTextSize(15);
+    boolean primary=name.startsWith("＋")||name.startsWith("Genera");
+    b.setBackground(Ui.tap(this,primary?Ui.ROSE:0xff392d48,16));b.setTextColor(primary?Ui.INK:Ui.TEXT);
+    b.setMinWidth(0);b.setMinHeight(dp(48));b.setTextSize(14);b.setPadding(dp(4),dp(7),dp(4),dp(7));
     b.setOnClickListener(v->{if(!busy)action.run();});
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(2),dp(4),dp(2),dp(4));parent.addView(b,lp);return b;
   }
@@ -37,14 +61,35 @@ public class Studio extends Activity {
   public void onCreate(Bundle b){
     super.onCreate(b);
     prefs=getSharedPreferences("studio",0);pending=prefs.getString("pending",null);
-    FrameLayout frame=new FrameLayout(this);frame.setFitsSystemWindows(true);frame.setBackgroundColor(0xff211928);
-    panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(dp(14),dp(6),dp(14),dp(8));frame.addView(panel);setContentView(frame);
-    info=new TextView(this);info.setTextColor(0xffffbed5);info.setTextSize(17);panel.addView(info,-1,dp(38));
-    LinearLayout l=line();button(l,"＋ App",this::choose);button(l,"Dimensioni",this::size);button(l,"GitHub",this::sync);
-    if(prefs.getBoolean("developer",false)){Developer dev=new Developer(this);button(line(),"Studio sviluppatore   ›",dev::menu);}
-    search=new EditText(this);search.setHint("Cerca · tocca per cambiare PNG");search.setSingleLine();panel.addView(search,-1,-2);
-    list=new ListView(this);panel.addView(list,new LinearLayout.LayoutParams(-1,0,1));
-    button(line(),"Genera e installa Links Icon Pack",()->work(this::build,this::install));
+    FrameLayout frame=new FrameLayout(this);frame.setFitsSystemWindows(true);frame.setBackgroundColor(Ui.BG);
+    body=new LinearLayout(this);body.setPadding(dp(12),dp(6),dp(12),dp(8));frame.addView(body);setContentView(frame);
+    controls=new ScrollView(this);controls.setVerticalScrollBarEnabled(false);body.addView(controls);
+    panel=new LinearLayout(this);panel.setOrientation(1);controls.addView(panel);
+    LinearLayout head=line();head.setGravity(Gravity.CENTER_VERTICAL);
+    TextView back=Ui.label(this,"‹",32,Ui.ROSE);back.setGravity(Gravity.CENTER);back.setContentDescription("Indietro");
+    back.setOnClickListener(v->finish());head.addView(back,dp(42),dp(52));
+    LinearLayout titles=new LinearLayout(this);titles.setOrientation(1);titles.addView(Ui.label(this,"Studio",23,Ui.TEXT));
+    info=Ui.label(this,"",13,Ui.MUTED);titles.addView(info);head.addView(titles,new LinearLayout.LayoutParams(0,-2,1));
+    ImageView badge=new ImageView(this);badge.setImageResource(R.drawable.arcana);head.addView(badge,dp(52),dp(52));
+    LinearLayout l=line();button(l,"＋ App",this::choose);button(l,"Dimensioni",this::size);button(l,"Catalogo",this::sync);
+    if(prefs.getBoolean("developer",false)){dev=new Developer(this);LinearLayout actions=line();button(actions,"Crea icona",dev::prompt);button(actions,"Studio e GitHub",dev::menu);}
+    content=new LinearLayout(this);content.setOrientation(1);body.addView(content);
+    search=new EditText(this);Ui.search(search,"Cerca tra le icone");content.addView(search,-1,-2);
+    list=new ListView(this);list.setDivider(new android.graphics.drawable.ColorDrawable(0));list.setDividerHeight(dp(6));
+    list.setSelector(new android.graphics.drawable.ColorDrawable(0x20ffffff));list.setDrawSelectorOnTop(true);
+    list.setPadding(0,dp(8),0,dp(8));list.setClipToPadding(false);content.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+    TextView empty=Ui.label(this,"Nessuna icona trovata. Prova con ＋ App",15,Ui.MUTED);empty.setGravity(Gravity.CENTER);
+    content.addView(empty,new LinearLayout.LayoutParams(-1,0,1));list.setEmptyView(empty);
+    LinearLayout foot=new LinearLayout(this);content.addView(foot,-1,-2);
+    button(foot,"Genera e installa il pack",()->work(this::build,this::install));
+    android.content.res.Configuration cfg=getResources().getConfiguration();adapt(cfg.screenWidthDp,cfg.screenHeightDp);
+    body.addOnLayoutChangeListener((v,x,y,r,bottom,ox,oy,oright,obottom)->{
+      if(r-x!=oright-ox||bottom-y!=obottom-oy){
+        float density=getResources().getDisplayMetrics().density;
+        int w=Math.round((r-x)/density),h=Math.round((bottom-y)/density);
+        if(w>0&&h>0)v.post(()->adapt(w,h));
+      }
+    });
     list.setOnItemClickListener((p,v,i,id)->{if(!busy)edit(keys.get(i));});
     search.addTextChangedListener(new android.text.TextWatcher(){
       public void beforeTextChanged(CharSequence s,int a,int b,int c){}
@@ -60,6 +105,14 @@ public class Studio extends Activity {
     for(String json:new String[]{prefs.getString("catalog",local()),prefs.getString("extra","[]")}){
       JSONArray arr=new JSONArray(json);
       for(int i=0;i<arr.length();i++){JSONObject o=arr.getJSONObject(i);rows.put(o.getString("id"),o);}
+    }
+    if(!rows.containsKey("ic_links_icon")||!rows.containsKey("ic_cartella")){
+      JSONArray bundled=new JSONArray(local());
+      for(int i=0;i<bundled.length();i++){
+        JSONObject item=bundled.getJSONObject(i);
+        String id=item.getString("id");
+        if(id.equals("ic_links_icon")||id.equals("ic_cartella"))rows.putIfAbsent(id,item);
+      }
     }
   }
   boolean enabled(String id){return prefs.getBoolean("on"+id,true);}
@@ -77,18 +130,25 @@ public class Studio extends Activity {
       if(enabled(id))n++;
       if(rows.get(id).optString("name").toLowerCase().contains(search.getText().toString().toLowerCase()))keys.add(id);
     }
-    info.setText("Icone   "+n+" / "+rows.size()+"     ·     "+scale()+"%");
+    info.setText(n+" di "+rows.size()+" icone  ·  "+scale()+"%");
     list.setAdapter(new BaseAdapter(){
       public int getCount(){return keys.size();}
       public Object getItem(int i){return keys.get(i);}
       public long getItemId(int i){return i;}
       public View getView(int i,View old,ViewGroup p){
         String id=keys.get(i);
-        LinearLayout l=new LinearLayout(Studio.this);l.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout l=new LinearLayout(Studio.this);l.setGravity(Gravity.CENTER_VERTICAL);l.setBackground(Ui.surface(Studio.this,Ui.CARD,19));l.setPadding(dp(10),dp(5),dp(6),dp(5));
         ImageView im=new ImageView(Studio.this);im.setPadding(4,4,4,4);
         try(InputStream s=source(id)){BitmapFactory.Options opt=new BitmapFactory.Options();opt.inSampleSize=4;im.setImageBitmap(BitmapFactory.decodeStream(s,null,opt));}catch(Exception ignored){}
-        l.addView(im,dp(66),dp(66));TextView t=new TextView(Studio.this);t.setTextSize(16);t.setText("   "+rows.get(id).optString("name"));l.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-        CheckBox c=new CheckBox(Studio.this);c.setChecked(enabled(id));c.setEnabled(!busy);
+        l.addView(im,dp(56),dp(56));
+        String label=rows.get(id).optString("name");
+        LinearLayout text=new LinearLayout(Studio.this);text.setOrientation(1);text.setPadding(dp(12),0,dp(4),0);
+        text.addView(Ui.label(Studio.this,label,16,Ui.TEXT));
+        boolean custom=prefs.contains("custom"+id);
+        text.addView(Ui.label(Studio.this,custom?"Modifica locale":enabled(id)?"Nel pack":"Esclusa",12,custom?Ui.ROSE:Ui.MUTED));
+        l.addView(text,new LinearLayout.LayoutParams(0,-2,1));
+        CheckBox c=new CheckBox(Studio.this);c.setChecked(enabled(id));c.setEnabled(!busy);c.setFocusable(false);
+        c.setContentDescription("Includi "+label);c.setMinWidth(dp(48));c.setMinHeight(dp(48));
         c.setOnClickListener(v->{if(!busy){int pos=list.getFirstVisiblePosition();prefs.edit().putBoolean("on"+id,c.isChecked()).apply();refresh();list.setSelection(pos);}});
         l.addView(c);return l;
       }
@@ -107,7 +167,7 @@ public class Studio extends Activity {
         try{
           SharedPreferences.Editor ed=prefs.edit().remove("custom"+id).remove("on"+id);
           if(id.startsWith("user")){rows.remove(id);ed.putString("extra",extra());}
-          ed.apply();refresh();
+          ed.apply();refresh();FolderWidget.refresh(this);
         }catch(Exception e){message(e.toString());}
       }).show();
   }
@@ -116,14 +176,41 @@ public class Studio extends Activity {
     PackageManager pm=getPackageManager();
     List<ResolveInfo> apps=new ArrayList<>(pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0));
     Collections.sort(apps,new ResolveInfo.DisplayNameComparator(pm));
-    String[] labels=new String[apps.size()];for(int i=0;i<labels.length;i++)labels[i]=apps.get(i).loadLabel(pm).toString();
-    new AlertDialog.Builder(this).setTitle("App installate").setItems(labels,(d,i)->{
+    ArrayList<String> labels=new ArrayList<>(),shown=new ArrayList<>();
+    ArrayList<Integer> positions=new ArrayList<>();
+    for(ResolveInfo app:apps)labels.add(app.loadLabel(pm).toString());
+    LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
+    EditText query=new EditText(this);Ui.search(query,"Cerca nome o pacchetto");box.addView(query);
+    ListView results=new ListView(this);box.addView(results,-1,Math.min(dp(370),getResources().getDisplayMetrics().heightPixels/2));
+    TextView empty=new TextView(this);empty.setText("Nessuna app trovata");box.addView(empty);results.setEmptyView(empty);
+    ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,shown);
+    results.setAdapter(adapter);
+    Runnable filter=()->{
+      positions.clear();shown.clear();
+      String term=query.getText().toString().trim().toLowerCase(Locale.ROOT);
+      for(int n=0;n<apps.size();n++){
+        String pkg=apps.get(n).activityInfo.packageName;
+        if((labels.get(n)+" "+pkg).toLowerCase(Locale.ROOT).contains(term)){
+          positions.add(n);shown.add(labels.get(n)+"\n"+pkg);
+        }
+      }
+      adapter.notifyDataSetChanged();results.setSelection(0);
+    };
+    query.addTextChangedListener(new android.text.TextWatcher(){
+      public void beforeTextChanged(CharSequence t,int a,int b,int c){}
+      public void onTextChanged(CharSequence t,int a,int b,int c){}
+      public void afterTextChanged(android.text.Editable t){filter.run();}
+    });
+    filter.run();
+    AlertDialog picker=new AlertDialog.Builder(this).setTitle("Aggiungi app").setView(box).setNegativeButton("Annulla",null).show();
+    results.setOnItemClickListener((parent,view,pos,key)->{
+      int i=positions.get(pos);picker.dismiss();
       try{
         ActivityInfo a=apps.get(i).activityInfo;String component=a.packageName+"/"+a.name;
         for(JSONObject o:rows.values())if(o.getJSONArray("components").toString().replace("\\/","/").contains("\""+component+"\"")){edit(o.getString("id"));return;}
-        pick(new JSONObject().put("id","user"+UUID.randomUUID()).put("name",labels[i]).put("components",new JSONArray().put(component)));
+        pick(new JSONObject().put("id","user"+UUID.randomUUID()).put("name",labels.get(i)).put("components",new JSONArray().put(component)));
       }catch(Exception e){message(e.toString());}
-    }).show();
+    });
   }
   void pick(JSONObject obj){
     pending=obj.toString();prefs.edit().putString("pending",pending).apply();
@@ -150,6 +237,8 @@ public class Studio extends Activity {
       JSONObject obj=new JSONObject(pending);String id=obj.getString("id"),h=hash(b);
       save(h,b);rows.put(id,obj);prefs.edit().putString("custom"+id,h).putString("extra",extra()).putBoolean("on"+id,true).apply();
       search.setText(obj.getString("name"));refresh();
+      FolderWidget.refresh(this);
+      if(dev!=null)dev.review(id);
     }catch(Exception e){message(e.toString());}
   }
   String hash(byte[] b)throws Exception{
@@ -260,13 +349,16 @@ public class Studio extends Activity {
       if((total+=b.length)>150000000||!hash(b).equals(sha))throw new IOException("Download non valido: "+id);
       valid(b);save(sha,b);
     }
+    if(dev!=null&&!repo.equals(prefs.getString("repo","")))dev.forget();
     prefs.edit().putString("catalog",json).putString("repo",repo).putLong("last",System.currentTimeMillis()).apply();
+    FolderWidget.refresh(this);
   }
-  void sync(){
+  void sync(){sync(()->message("Catalogo sincronizzato. Genera il pacchetto per applicarlo."));}
+  void sync(Runnable done){
     EditText input=new EditText(this);input.setSingleLine();input.setText(prefs.getString("repo","Linkswitch19/Links-Icon/main"));
     new AlertDialog.Builder(this).setTitle("Catalogo GitHub").setMessage("Repository pubblico · autore/progetto/ramo. Dopo il primo collegamento controllo gli aggiornamenti all’apertura di questa sezione ogni 24 ore. I PNG personali restano sul telefono.")
-      .setView(input).setPositiveButton("Sincronizza",(d,w)->{String repo=input.getText().toString().trim();work(()->download(repo),()->message("Catalogo sincronizzato. Genera il pacchetto per applicarlo."));})
-      .setNeutralButton("Solo offline",(d,w)->{prefs.edit().remove("repo").remove("catalog").apply();recreate();}).setNegativeButton("Chiudi",null).show();
+      .setView(input).setPositiveButton("Sincronizza",(d,w)->{String repo=input.getText().toString().trim();work(()->download(repo),done);})
+      .setNeutralButton("Solo offline",(d,w)->{if(dev!=null)dev.forget();prefs.edit().remove("repo").remove("catalog").apply();recreate();}).setNegativeButton("Chiudi",null).show();
   }
 
   ReferenceKit references(org.json.JSONObject o)throws Exception{

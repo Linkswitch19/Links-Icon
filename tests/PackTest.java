@@ -21,6 +21,8 @@ class PackTest {
      if(!icons.contains(name))icons.add(name);
      m.put(c.substring(14,c.length()-1),icons.indexOf(name));
    }
+   NodeList listed=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(base.resolve("drawable.xml").toFile()).getElementsByTagName("item");
+   for(int i=0;i<listed.getLength();i++){String name=((Element)listed.item(i)).getAttribute("drawable");if(!icons.contains(name))icons.add(name);}
    for(String mode:new String[]{"all","one"}){
      if(mode.equals("one")){m.clear();m.put("test.app/test.app.Main",0);icons.subList(1,icons.size()).clear();}
      File apk=dir.resolve(mode+".apk").toFile();

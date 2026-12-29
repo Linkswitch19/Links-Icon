@@ -45,7 +45,7 @@ final class Developer {
     });
   }
   void release(){
-    if(token.isEmpty()||!target.equals(a.prefs.getString("repo",""))){connect();return;}
+    if(!ready()){connect(this::release);return;}
     if(!target.endsWith("/main")){a.message("Per pubblicare seleziona il ramo main.");return;}
     dialog("Pubblica release").setItems(new String[]{"Catalogo · ZIP","App · APK firmato"},(d,i)->{
       if(i==1){pickVersion();return;}
@@ -56,22 +56,39 @@ final class Developer {
         ()->dialog("Richiesta inviata").setMessage("Segui il risultato su GitHub.").setPositiveButton("Apri Actions",(v,which)->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/"+repo+"/actions")))).show())).show();
     }).show();
   }
-  Developer(Studio a){this.a=a;}
+  final TokenStore vault;
+  Developer(Studio a){
+    this.a=a;vault=new TokenStore(a.prefs);
+    target=a.prefs.getString("repo","");
+    try{token=vault.read(target);}catch(Exception e){a.message("Impossibile leggere il token salvato. Ricollega GitHub.");}
+  }
+  void forget(){token="";target="";vault.clear();}
+  boolean ready(){return !token.isEmpty()&&target.equals(a.prefs.getString("repo",""));}
   AlertDialog.Builder dialog(String title){return new AlertDialog.Builder(a).setTitle(title).setNegativeButton("Chiudi",null);}
   void menu(){
-    String[] options={"Account e repository","Pubblica una modifica","Genera prompt multiagente","Esporta archivio completo · stile e abiti","Crea un fork su GitHub","Disconnetti token","Disattiva modalità sviluppatore","Pubblica release"};
-    dialog("Studio sviluppatore").setItems(options,(d,i)->{
-      switch(i){
-      case 0:connect();break;
-      case 1:publish();break;
-      case 2:prompt();break;
-      case 3:a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE,"Links-Icon-Reference.zip"),74);break;
-      case 4:a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/Linkswitch19/Links-Icon/fork")));break;
-      case 5:token="";target="";a.message("Token rimosso dalla sessione.");break;
-      case 7:release();break;
-      default:token="";a.prefs.edit().remove("developer").apply();a.recreate();
-      }
-    }).show();
+    LinearLayout l=form();
+    AlertDialog menu=sheet("Studio e GitHub",l).create();
+    note(l,"Le tue icone");
+    Ui.menuItem(l,R.drawable.ic_galleria,"Aggiungi app","Cerca un’app e importa il PNG",()->{menu.dismiss();a.choose();});
+    Ui.menuItem(l,R.drawable.ic_gemini,"Crea icona","Genera il prompt e scegli gli abiti",()->{menu.dismiss();prompt();});
+    Ui.menuItem(l,R.drawable.ic_archivio,"Esporta reference","Catalogo, esempi e abiti in ZIP",()->{
+      menu.dismiss();a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE,"Links-Icon-Reference.zip"),74);
+    });
+    note(l,"GitHub");
+    Ui.menuItem(l,R.drawable.ic_github,ready()?"Sostituisci token":"Collega account",a.prefs.getString("repo","Scegli un repository"),()->{menu.dismiss();connect();});
+    int pending=0;for(String id:a.rows.keySet())if(a.prefs.contains("custom"+id))pending++;
+    Ui.menuItem(l,R.drawable.ic_messaggi,"Pubblica modifiche",pending==0?"Nessuna modifica locale":pending+" da pubblicare",()->{menu.dismiss();publish();});
+    Ui.menuItem(l,R.drawable.ic_impostazioni,"Catalogo","Sincronizza o cambia repository",()->{menu.dismiss();a.sync();});
+    Ui.menuItem(l,R.drawable.ic_links_icon,"Pubblica release","Genera APK o catalogo ZIP",()->{menu.dismiss();release();});
+    Ui.menuItem(l,R.drawable.ic_github,"Crea un fork","Apri GitHub nel browser",()->{menu.dismiss();a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/Linkswitch19/Links-Icon/fork")));});
+    note(l,"Privacy e accesso");
+    if(ready()||a.prefs.contains("githubSecret"))Ui.menuItem(l,0,"Rimuovi token dal telefono","",()->{menu.dismiss();remove(false);});
+    Ui.menuItem(l,0,"Disattiva Studio","Rimuove anche il token locale",()->{menu.dismiss();remove(true);});
+    menu.show();
+  }
+  void remove(boolean disable){
+    dialog(disable?"Disattivare Studio?":"Rimuovere il token?").setMessage("Per pubblicare dovrai ricollegare GitHub. Le icone restano sul telefono.")
+      .setPositiveButton(disable?"Disattiva":"Rimuovi",(d,w)->{forget();if(disable){a.prefs.edit().remove("developer").apply();a.finish();}else menu();}).show();
   }
   LinearLayout form(){
     LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(a.dp(22),a.dp(8),a.dp(22),a.dp(10));return l;
@@ -80,56 +97,61 @@ final class Developer {
     ScrollView scroll=new ScrollView(a);scroll.addView(l);return dialog(title).setView(scroll);
   }
   void note(LinearLayout l,String text){
-    TextView t=new TextView(a);t.setText(text);t.setTextSize(15);t.setTextColor(0xffffc1d9);t.setPadding(0,a.dp(10),0,a.dp(4));l.addView(t);
+    TextView t=new TextView(a);t.setText(text);t.setTextSize(15);t.setTextColor(Ui.ROSE);t.setPadding(0,a.dp(16),0,a.dp(4));l.addView(t);
   }
   EditText field(LinearLayout l,String hint){
     EditText e=new EditText(a);e.setHint(hint);e.setSingleLine();l.addView(e,-1,-2);return e;
   }
   Spinner select(LinearLayout l,String label,String... entries){
-    note(l,label);Spinner s=new Spinner(a);s.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,entries));l.addView(s,-1,a.dp(50));return s;
+    note(l,label);Spinner s=new Spinner(a,Spinner.MODE_DROPDOWN);s.setBackground(Ui.tap(a,0xff392d48,15));s.setPopupBackgroundDrawable(Ui.surface(a,Ui.CARD,16));s.setPadding(a.dp(8),0,a.dp(8),0);s.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,entries));l.addView(s,-1,a.dp(50));return s;
   }
-  void connect(){
+  void connect(){connect(()->a.message("GitHub collegato."));}
+  void connect(Runnable done){
     LinearLayout l=form();
     String repo=a.prefs.getString("repo",null);
-    if(repo==null){a.message("Prima sincronizza il tuo repository pubblico con il pulsante GitHub.");return;}
-    note(l,"Destinazione\n"+repo+"\n\nPer cambiare fork usa GitHub nella gestione icone. Crea un token fine-grained limitato a questo repository con Contents in lettura e scrittura.");
+    if(repo==null){a.sync(()->connect(done));return;}
+    note(l,"Destinazione\n"+repo+"\n\nPer cambiare fork usa Catalogo. Crea un token fine-grained limitato a questo repository con Contents in lettura e scrittura.");
     EditText secret=field(l,"Token GitHub");
     secret.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
     secret.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
     secret.setSaveEnabled(false);
-    note(l,"Il token resta in memoria finché questa schermata di gestione rimane aperta. Non inserirlo in chat.");
+    CheckBox remember=new CheckBox(a);remember.setText("Ricorda su questo dispositivo");remember.setChecked(true);l.addView(remember);
+    note(l,"Il salvataggio usa la cifratura di Android Keystore. Se scade o viene revocato, ricollega GitHub. Non inviarlo in chat.");
     AlertDialog dlg=sheet("Collega GitHub",l).setNeutralButton("Crea token",(d,w)->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/settings/personal-access-tokens/new"))))
       .setPositiveButton("Verifica",(d,w)->{
         String value=secret.getText().toString().trim();secret.setText("");
         if(!value.matches("github_pat_[A-Za-z0-9_]+")){a.message("Usa un token fine-grained di GitHub.");return;}
-        token="";target="";
+        boolean persist=remember.isChecked();
         a.work(()->{
           JSONObject meta=request(repo,value,"GET","",null);
           if(!meta.getJSONObject("permissions").optBoolean("push"))throw new IOException("Account senza accesso in scrittura.");
           request(repo,value,"GET","/git/ref/heads/"+repo.split("/")[2],null);
-        },()->{target=repo;token=value;a.message("Repository verificato. Apri Studio sviluppatore → Pubblica una modifica.");});
+          if(persist)vault.save(repo,value);else vault.clear();
+        },()->{target=repo;token=value;done.run();});
       }).create();
     dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);dlg.show();
+    dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/settings/personal-access-tokens/new"))));
   }
   JSONObject request(String repo,String key,String method,String path,JSONObject payload)throws Exception{
     if(!repo.matches("[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_-]+")||repo.contains(".."))throw new IOException("Repository non valido");
     HttpURLConnection c=(HttpURLConnection)new URL("https://api.github.com/repos/"+repo.substring(0,repo.lastIndexOf('/'))+path).openConnection();
     try{
       c.setInstanceFollowRedirects(false);c.setUseCaches(false);c.setConnectTimeout(15000);c.setReadTimeout(35000);
-      c.setRequestMethod(method);c.setRequestProperty("Authorization","Bearer "+key);c.setRequestProperty("User-Agent","Links-Icon/1.2");
+      c.setRequestMethod(method);c.setRequestProperty("Authorization","Bearer "+key);c.setRequestProperty("User-Agent","Links-Icon/1.7");
       if(payload!=null){
         byte[] bytes=payload.toString().getBytes("UTF-8");
         c.setRequestProperty("Content-Type","application/json");c.setDoOutput(true);c.setFixedLengthStreamingMode(bytes.length);
         try(OutputStream stream=c.getOutputStream()){stream.write(bytes);}
       }
       int code=c.getResponseCode();
+      if(code==401)throw new IOException("Token rifiutato o scaduto. In Studio e GitHub scegli Sostituisci token o Collega account.");
       if(code==204)return new JSONObject();
       if(code<200||code>=300)throw new IOException("GitHub "+code+" · "+(code==409||code==422?"Controlla ramo, protezioni e modifiche recenti.":"Verifica repository, workflow e permessi Contents o Actions."));
       return new JSONObject(new String(Pack.bytes(c.getInputStream(),3500000),"UTF-8"));
     }finally{c.disconnect();}
   }
   void publish(){
-    if(token.isEmpty()||!target.equals(a.prefs.getString("repo",""))){connect();return;}
+
     ArrayList<String> ids=new ArrayList<>(),labels=new ArrayList<>();
     for(String id:a.rows.keySet())if(a.prefs.contains("custom"+id)){
       ids.add(id);labels.add((id.startsWith("user")?"Nuova · ":"Modifica · ")+a.rows.get(id).optString("name"));
@@ -143,39 +165,52 @@ final class Developer {
     ImageView im=new ImageView(a);
     try(InputStream s=a.source(id)){im.setImageBitmap(android.graphics.BitmapFactory.decodeStream(s));}catch(Exception e){a.message(e.toString());return;}
     l.addView(im,-1,a.dp(145));
-    note(l,target+"\n"+label+"\n"+row.optJSONArray("components").optString(0));
+    note(l,label+" · salvata sul telefono\n"+row.optJSONArray("components").optString(0));
+    if(!ready()){
+      sheet("Vuoi pubblicare l’icona?",l).setNegativeButton("Solo sul telefono",null)
+        .setPositiveButton("Collega GitHub",(d,w)->connect(()->review(id))).show();return;
+    }
+    note(l,"Destinazione · "+target+"\nUn commit pubblico con PNG e indice"+(fresh?", catalogo e componente di avvio":"")+".");
     EditText filename=field(l,"ic_nome_app");
     filename.setText(fresh?"ic_"+label.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+","_"):id);
     filename.setEnabled(fresh);
     Spinner cat=fresh?select(l,"Categoria","Sistema","Google e IA","Social","Media e giochi","Servizi","Good Lock","Extra Samsung"):null;
-    sheet("Controlla icona",l).setPositiveButton("Confronta",(d,w)->{
+    if(fresh)cat.setSelection(4);
+    sheet("Pubblicare l’icona?",l).setNegativeButton("Solo sul telefono",null).setPositiveButton("Pubblica su GitHub",(d,w)->{
+      if(!ready()){connect(()->review(id));return;}
       String name=filename.getText().toString().trim();int category=fresh?cat.getSelectedItemPosition():0;
       Publisher pub=new Publisher((method,path,data)->request(target,token,method,path,data),target.split("/")[2]);
       String[] result=new String[2];
       a.work(()->{
         byte[] png=a.png(id,100);String hash=a.hash(png);a.save(hash,png);
         result[0]=pub.prepare(row,name,png,hash,category);
-      },()->{
         String title=(fresh?"Aggiungi ":"Aggiorna ")+label;
-        dialog("Pubblicare su GitHub?").setMessage(target+"\n\n"+title+" · 512 × 512\n"+name+".png\n"+pub.files.size()+" file in un commit. Il PNG sarà pubblico. Le dimensioni personali restano locali.")
-          .setPositiveButton("Pubblica",(x,y)->a.work(()->{
-            result[1]=pub.commit(title);
-            JSONArray extra=new JSONArray(a.prefs.getString("extra","[]"));
-            for(int i=extra.length()-1;i>=0;i--)if(extra.getJSONObject(i).getString("id").equals(id))extra.remove(i);
-            a.prefs.edit().putString("catalog",result[0]).putString("extra",extra.toString()).remove("custom"+id)
-              .putBoolean("on"+name,a.enabled(id)).putLong("last",System.currentTimeMillis()).apply();
-          },()->a.message("Pubblicato · "+result[1].substring(0,7)+"\nGenera il pack per aggiornare Theme Park."))).show();
-      });
+        result[1]=pub.commit(title);
+        JSONArray extra=new JSONArray(a.prefs.getString("extra","[]"));
+        for(int i=extra.length()-1;i>=0;i--)if(extra.getJSONObject(i).getString("id").equals(id))extra.remove(i);
+        a.prefs.edit().putString("catalog",result[0]).putString("extra",extra.toString()).remove("custom"+id)
+          .putBoolean("on"+name,a.enabled(id)).putLong("last",System.currentTimeMillis()).apply();
+          },()->a.message("Pubblicato · "+result[1].substring(0,7)+"\nGenera il pack per aggiornare Theme Park."));
     }).show();
   }
   void prompt(){
     LinearLayout l=form();
     EditText app=field(l,"Nome e funzione dell’app");
     Spinner cast=select(l,"Protagoniste","Rin","Saber","Sakura","Rin e Saber","Saber e Sakura","Rin e Sakura","Rin, Saber e Sakura");
-    Spinner rin=select(l,"Rin · se presente","Cappotto cremisi e uniforme","Dolcevita rosso con croce bianca");
-    Spinner saber=select(l,"Saber · se presente","Armatura blu e argento","Camicia bianca e gonna blu");
-    Spinner sakura=select(l,"Sakura · se presente","Uniforme scolastica","Cardigan rosa");
+    Spinner rin=select(l,"Rin","Cappotto cremisi e uniforme","Dolcevita rosso con croce bianca");
+    Spinner saber=select(l,"Saber","Armatura blu e argento","Camicia bianca e gonna blu");
+    Spinner sakura=select(l,"Sakura","Uniforme scolastica","Cardigan rosa");
     Spinner face=select(l,"Espressione","Coerente con la posa","Felice","Sorpresa","Determinata","Occhiolino");
+    cast.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+      public void onNothingSelected(AdapterView<?> v){}
+      public void onItemSelected(AdapterView<?> v,View child,int index,long id){
+        String group=cast.getSelectedItem().toString();
+        for(Spinner sp:new Spinner[]{rin,saber,sakura}){
+          int visible=group.contains(sp==rin?"Rin":sp==saber?"Saber":"Sakura")?View.VISIBLE:View.GONE;
+          sp.setVisibility(visible);l.getChildAt(l.indexOfChild(sp)-1).setVisibility(visible);
+        }
+      }
+    });
     EditText pose=field(l,"Posa o idea facoltativa");
     AlertDialog formDialog=sheet("Prompt multiagente",l).setPositiveButton("Genera",null).show();
     formDialog.getButton(-1).setOnClickListener(v->{
