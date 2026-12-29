@@ -13,14 +13,46 @@ import java.io.*;
 import java.util.*;
 
 public class Gallery extends Activity {
+  void history(){
+    SharedPreferences p=getSharedPreferences("studio",0);
+    String repo=p.getBoolean("developer",false)?p.getString("repo",null):null;
+    String project=repo==null?"Linkswitch19/Links-Icon":repo.substring(0,repo.lastIndexOf('/'));
+    String web="https://github.com/"+project+"/releases";
+    Toast.makeText(this,"Caricamento versioni…",Toast.LENGTH_SHORT).show();
+    new Thread(()->{
+      java.net.HttpURLConnection c=null;
+      try{
+        c=(java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/"+project+"/releases?per_page=100").openConnection();
+        c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","Links-Icon");
+        List<String> versions=Versions.list(new org.json.JSONArray(new String(Pack.bytes(c.getInputStream(),5000000),"UTF-8")));
+        if(versions.isEmpty())throw new IOException();
+        String[] labels=new String[versions.size()];
+        for(int i=0;i<labels.length;i++){
+          String v=versions.get(i);int order=Versions.compare(v,version());
+          labels[i]="v"+v+(order==0?"  ·  installata":order>0?"  ·  aggiornamento":"  ·  precedente");
+        }
+        runOnUiThread(()->{
+          if(isFinishing()||isDestroyed())return;
+          new AlertDialog.Builder(this).setTitle("Versioni APK · "+version()+" installata").setItems(labels,(d,i)->{
+            String v=versions.get(i);
+            new AlertDialog.Builder(this).setTitle("Links Icon "+v).setMessage(project+(Versions.compare(v,version())<0?"\nAndroid normalmente blocca il ritorno a versioni precedenti. Disinstallare l’app cancella i dati locali e la chiave del pack personalizzato.":"\nConferma l’installazione dopo il download."))
+              .setPositiveButton("Scarica APK",(x,y)->openRelease(web+"/download/v"+v+"/Links-Icon-"+v+".apk"))
+              .setNeutralButton("Note",(x,y)->openRelease(web+"/tag/v"+v)).setNegativeButton("Annulla",null).show();
+          }).setNeutralButton("Archivio completo",(d,w)->openRelease(web)).setNegativeButton("Chiudi",null).show();
+        });
+      }catch(Exception e){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this).setMessage("Elenco non disponibile. Aprire le release su GitHub?").setPositiveButton("Apri",(d,w)->openRelease(web)).setNegativeButton("Annulla",null).show();});}
+      finally{if(c!=null)c.disconnect();}
+    }).start();
+  }
+  void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.2";}
+    catch(Exception e){return "1.4";}
   }
   void updates(boolean manual){
     android.content.SharedPreferences prefs=getSharedPreferences("studio",0);
     String repo=prefs.getString("repo",null);
-    if(repo==null&&!manual)return;
+    if(!prefs.getBoolean("developer",false))repo=null;
     if(repo==null)repo="Linkswitch19/Links-Icon/main";
     final String project=repo.substring(0,repo.lastIndexOf('/'));
     String last="release_"+project;
@@ -44,8 +76,8 @@ public class Gallery extends Activity {
         prefs.edit().putLong(last,System.currentTimeMillis()).apply();
         runOnUiThread(()->{
           if(isFinishing()||isDestroyed())return;
-          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Repository · "+project+"\nVerifica la provenienza prima di installare.")
-            .setPositiveButton("Vedi release",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+project+"/releases/tag/"+tag)))).setNegativeButton("Più tardi",null).show();
+          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Da "+project+"\nAggiorna Links Icon e riselezionala in Theme Park per applicare le nuove icone.")
+            .setPositiveButton("Scarica APK",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+project+"/releases/download/"+tag+"/Links-Icon-"+tag.substring(1)+".apk")))).setNegativeButton("Più tardi",null).show();
           else if(manual)Toast.makeText(this,"App aggiornata",Toast.LENGTH_SHORT).show();
         });
       }catch(Exception e){if(manual)runOnUiThread(()->Toast.makeText(this,"Release APK assente o non raggiungibile",Toast.LENGTH_LONG).show());}
@@ -203,7 +235,22 @@ public class Gallery extends Activity {
 
     heading.addView(count, -1, -2);
     root.addView(bar);
-    Button manage=new Button(this); manage.setText("Gestisci e installa icone");manage.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));root.addView(manage,-1,dp(48));
+    LinearLayout shortcuts=new LinearLayout(this);
+    for(int i=0;i<2;i++){
+      TextView action=text(i==0?"Apri Theme Park":"Aggiornamenti",15,i==0?bg:pink);
+      action.setBackground(box(i==0?pink:card));
+      if(i==0)action.setOnClickListener(v->{
+        Intent launch=getPackageManager().getLaunchIntentForPackage("com.samsung.android.themedesigner");
+        if(launch!=null)startActivity(launch);
+        else new AlertDialog.Builder(this).setTitle("Come applicare le icone")
+          .setMessage("Apri Good Lock → Theme Park → Icone. Crea o modifica un tema, scegli Iconpack → Links Icon, salva e applica.")
+          .setPositiveButton("OK",null).show();
+      });
+      else action.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Aggiornamenti").setItems(new String[]{"Verifica aggiornamenti","Scegli versione APK"},(d,choice)->{if(choice==0)updates(true);else history();}).show());
+      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(46),1);
+      lp.setMargins(dp(3),dp(4),dp(3),dp(4));shortcuts.addView(action,lp);
+    }
+    root.addView(shortcuts);
     query = new EditText(this);
     query.setHint("Cerca un’app");
     query.setHintTextColor(0xffcbafc3);
@@ -267,8 +314,12 @@ public class Gallery extends Activity {
     name.setTypeface(Typeface.SERIF, Typeface.BOLD);
     panel.addView(name);
     TextView version=text("Versione "+version(),16,pink);
+    if(getSharedPreferences("studio",0).getBoolean("developer",false)){
+      Button studio=new Button(this);studio.setText("Studio sviluppatore");
+      studio.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));panel.addView(studio);
+    }
     int[] taps={0};
-    version.setOnClickListener(v->{if(++taps[0]==7){taps[0]=0;getSharedPreferences("studio",0).edit().putBoolean("developer",true).apply();Toast.makeText(this,"Modalità sviluppatore attiva",Toast.LENGTH_SHORT).show();startActivity(new Intent(this,Studio.class));}});
+    version.setOnClickListener(v->{if(getSharedPreferences("studio",0).getBoolean("developer",false)||++taps[0]==7){taps[0]=0;getSharedPreferences("studio",0).edit().putBoolean("developer",true).apply();Toast.makeText(this,"Modalità sviluppatore attiva",Toast.LENGTH_SHORT).show();startActivity(new Intent(this,Studio.class));}});
     panel.addView(version,-1,dp(48));
     Button check=new Button(this);check.setText("Verifica aggiornamenti");check.setOnClickListener(v->updates(true));panel.addView(check);
     panel.addView(text("Linkswitch19 · 2026", 18, pink), -1, dp(42));

@@ -14,15 +14,46 @@ import org.json.*;
 final class Developer {
   final Studio a;
   String token="",target="";
+  void pickVersion(){
+    String[] latest={""};
+    a.work(()->{
+      String tag=request(target,token,"GET","/releases/latest",null).getString("tag_name");
+      if(!tag.startsWith("v"))throw new IOException("Release APK non trovata");
+      latest[0]=tag.substring(1);Versions.parse(latest[0]);
+    },()->{
+      int[] n=Versions.parse(latest[0]);
+      LinearLayout l=form();
+      note(l,target+"\nUltima release · "+latest[0]);
+      String[] choices={n[0]+"."+n[1]+"."+(n[2]+1),n[0]+"."+(n[1]+1),(n[0]+1)+".0"};
+      Spinner pick=select(l,"Tipo di versione","Patch · "+choices[0],"Minor · "+choices[1],"Major · "+choices[2],"Personalizzata");
+      EditText custom=field(l,"Versione personalizzata, es. 2.1.3");
+      custom.setVisibility(View.GONE);
+      pick.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+        public void onItemSelected(AdapterView<?> p,View v,int i,long id){custom.setVisibility(i==3?View.VISIBLE:View.GONE);}
+        public void onNothingSelected(AdapterView<?> p){}
+      });
+      sheet("Versione da pubblicare",l).setPositiveButton("Continua",(d,w)->{
+        int i=pick.getSelectedItemPosition();
+        String version=i==3?custom.getText().toString().trim():choices[i];
+        try{if(Versions.compare(version,latest[0])<=0)throw new IllegalArgumentException();}
+        catch(IllegalArgumentException e){a.message("Scegli X.Y o X.Y.Z superiore a "+latest[0]+" (Y fino a 99, Z fino a 999).");return;}
+        dialog("Pubblica Links Icon "+version+"?").setMessage(target+"\nVerrà compilato il codice già presente su main, anche senza altre modifiche.")
+          .setPositiveButton("Pubblica",(x,y)->a.work(()->request(target,token,"POST","/actions/workflows/app.yml/dispatches",
+            new JSONObject().put("ref","main").put("inputs",new JSONObject().put("version",version))),
+            ()->dialog("Richiesta inviata").setMessage("Verifica la compilazione di "+version+" su GitHub.").setPositiveButton("Apri Actions",(v,which)->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/"+target.substring(0,target.lastIndexOf('/'))+"/actions")))).show())).show();
+      }).show();
+    });
+  }
   void release(){
     if(token.isEmpty()||!target.equals(a.prefs.getString("repo",""))){connect();return;}
     if(!target.endsWith("/main")){a.message("Per pubblicare seleziona il ramo main.");return;}
     dialog("Pubblica release").setItems(new String[]{"Catalogo · ZIP","App · APK firmato"},(d,i)->{
+      if(i==1){pickVersion();return;}
       String workflow=i==0?"catalog.yml":"app.yml";
       String repo=target.substring(0,target.lastIndexOf('/'));
-      dialog("Avvia GitHub Actions?").setMessage(target+"\n"+workflow+"\n\n"+(i==0?"Il catalogo sarà pubblicato solo se è cambiato.":"Serve una versione senza tag e i due Secrets di firma.")+" Il token richiede Actions in lettura e scrittura.")
+      dialog("Avvia GitHub Actions?").setMessage(target+"\n"+workflow+"\n\n"+(i==0?"Il catalogo sarà pubblicato solo se è cambiato.":"Pubblica una nuova versione se ci sono modifiche. Servono i due Secrets di firma.")+" Il token richiede Actions in lettura e scrittura.")
       .setPositiveButton("Avvia",(x,y)->a.work(()->request(target,token,"POST","/actions/workflows/"+workflow+"/dispatches",new JSONObject().put("ref","main")),
-        ()->dialog("Richiesta inviata").setMessage("Segui il risultato su GitHub.").setPositiveButton("Apri Actions",(v,w)->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/"+repo+"/actions")))).show())).show();
+        ()->dialog("Richiesta inviata").setMessage("Segui il risultato su GitHub.").setPositiveButton("Apri Actions",(v,which)->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/"+repo+"/actions")))).show())).show();
     }).show();
   }
   Developer(Studio a){this.a=a;}

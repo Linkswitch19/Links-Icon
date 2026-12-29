@@ -1,21 +1,31 @@
-# Links Icon · 1.2
+# Links Icon · 1.4
 
 **[Linkswitch19](https://github.com/Linkswitch19) · 2026**
 
+## Scelta della versione
+
+In Aggiornamenti → Scegli versione APK trovi le versioni stabili con APK tra le ultime 100 release. Archivio completo apre GitHub. Scaricare una versione precedente non garantisce il downgrade. Disinstallare elimina dati e chiavi locali.
+
+In Studio sviluppatore → Pubblica release → App scegli Patch, Minor, Major o Personalizzata. Usa X.Y o X.Y.Z con Y da 0 a 99 e Z da 0 a 999. Il workflow rifiuta versioni già pubblicate o inferiori alla base. La scelta manuale pubblica il codice già presente su main. I push delle icone restano automatici e continuano dalla versione più alta.
+
+
+## Installazione per gli utenti
+
+Installa soltanto Links-Icon-X.Y.apk dalla release ufficiale. In Good Lock → Theme Park → Icone apri un tema, scegli Iconpack → Links Icon, salva e applica. Links Icon Pack è la variante personalizzata facoltativa degli sviluppatori. Non servono account, ZIP o token. Dopo un aggiornamento riseleziona Links Icon se il tema mostra ancora le vecchie immagini.
 
 ## Release automatiche
 
 I workflow funzionano sul ramo main. Abilita Actions nel repository e consenti la scrittura dei contenuti ai workflow. Se main richiede una pull request, il commit generato dal workflow del catalogo può essere bloccato. Non disabilitare le protezioni per aggirare un errore.
 
 - **Catalogo**. Le modifiche ai PNG ic_*.png, al catalogo, alla mappa o al generatore attivano catalog.yml. Se l'indice cambia, viene creato un archivio con index.json e i PNG, accompagnato da note su aggiunte, modifiche e rimozioni. Si parte da icons-v1.0.0. Il tag avanza di una patch per pubblicazione. Le release del catalogo non sostituiscono la release principale dell'app.
-- **Applicazione**. Incrementa versionCode e versionName in app/build.gradle nello stesso commit della nuova versione. Il formato ammesso è X.Y oppure X.Y.Z. app.yml verifica che il tag vX.Y non esista, compila, esegue i test, firma e pubblica APK, SHA-256 e note GitHub. I push delle sole icone non ricompilano l'APK. Usa un ramo principale fidato e verifica le modifiche ai workflow e agli script di build prima di integrarle.
+- **Applicazione**. Ogni modifica alle icone su main avvia anche la compilazione dell’APK completo. Il workflow calcola la patch successiva dai tag Git (1.4, 1.4.1, 1.4.2…). Per una nuova serie imposta versionName X.Y e incrementa versionCode in app/build.gradle. Nessun aggiornamento silenzioso.
 - **Firma**. In Settings → Secrets and variables → Actions configura LINKS_KEYSTORE_B64 (contenuto base64 del keystore PKCS12 a chiave singola) e LINKS_KEYSTORE_PASSWORD (password comune al keystore e alla chiave). Usa la stessa chiave per gli aggiornamenti. Non inserire mai questi valori nel codice. Se mancano i Secrets la pubblicazione dell'APK si ferma. Dopo la configurazione puoi rilanciarla da Actions → Pubblica APK Links Icon → Run workflow.
 - **Dal telefono**. Collega il repository pubblico su main e un token fine-grained con Contents e Actions in lettura e scrittura. Studio sviluppatore → Pubblica release avvia il workflow scelto sul codice già inviato. Il comando non carica bozze locali. Verifica l'esito su Actions. Un tag esistente non viene sovrascritto.
-- **Avviso in app**. Con il repository collegato, all'apertura della galleria viene controllata la release principale al massimo una volta ogni 24 ore dopo una verifica riuscita. Crediti → Verifica aggiornamenti forza il controllo. L'avviso apre la pagina della release e non installa software automaticamente. Nessun servizio in background.
+- **Avviso in app**. Anche senza configurare GitHub, all'apertura della galleria viene controllata la release principale al massimo una volta ogni 24 ore dopo una verifica riuscita. Crediti → Verifica aggiornamenti forza il controllo. Il pulsante Scarica APK apre il download nel browser. Conferma l’aggiornamento in Android. Nessun servizio in background.
 
 ## Studio sviluppatore
 
-In Crediti tocca sette volte Versione 1.2. Da quel momento Gestisci e installa icone mostra Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
+In Crediti tocca sette volte Versione 1.4. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
 
 - Per preparare un disegno scegli Genera prompt multiagente. Indica nome e funzione, gruppo, variante di Rin, espressione e posa. Copia il testo e allega il logo e le reference estratte da Esporta 5 reference PNG. L’app prepara le istruzioni per un generatore esterno.
 - Per usare un fork apri Crea un fork su GitHub e completa la procedura nel browser. In GitHub nella gestione sincronizza autore/repository/main. I repository devono essere pubblici e avere la struttura di Links Icon. Per evitare pubblicazioni sul progetto originale controlla la destinazione prima di confermare.
@@ -31,7 +41,7 @@ Icon pack Android fan-made ispirato a Fate/stay night. Include 89 PNG trasparent
 
 ## Generatore locale · versione di prova
 
-Apri **Gestisci e installa icone**. La galleria iniziale mostra i disegni di base. La gestione mostra la selezione effettiva, inclusi gli aggiornamenti remoti e i PNG personali.
+Apri **Crediti → Studio sviluppatore**. La galleria iniziale mostra i disegni di base. La gestione mostra la selezione effettiva, inclusi gli aggiornamenti remoti e i PNG personali.
 
 1. Spunta le icone da includere. Tocca una riga per sostituire il PNG o ripristinarlo. **＋ App** rileva il componente di avvio di una app installata. Per usare una variante scegli il relativo PNG dalla memoria del telefono.
 2. Scegli la dimensione fra 80% e 100%. Il generatore ritaglia i margini trasparenti e centra ogni immagine in 512 × 512. Il launcher determina la dimensione finale sulla Home.
@@ -157,11 +167,11 @@ prima di sostituire i file del progetto o compilare un APK.
 
 ## Firma e pubblicazione
 
-Per una release usa Generate Signed Bundle / APK in Android Studio. Conserva la chiave e le password fuori dal repository. La firma della versione 1.2 distribuita separatamente non è inclusa. Per aggiornare quella installazione servono la stessa chiave e un versionCode superiore. Per una distribuzione indipendente scegli un applicationId tuo e modifica anche il package del modello in pack/AndroidManifest.xml.
+Per una release usa Generate Signed Bundle / APK in Android Studio. Conserva la chiave e le password fuori dal repository. La firma della versione 1.4 distribuita separatamente non è inclusa. Per aggiornare quella installazione servono la stessa chiave e un versionCode superiore. Per una distribuzione indipendente scegli un applicationId tuo e modifica anche il package del modello in pack/AndroidManifest.xml.
 
 ## Compatibilità e privacy
 
-Android 8 o successivo. In Samsung Theme Park seleziona Links Icon Pack come icon pack e applica il tema. Le 411 associazioni sono candidate e possono variare tra versioni e regioni. Amazon Luna può richiedere la selezione manuale. Calendario statico.
+Android 8 o successivo. In Samsung Theme Park seleziona Links Icon come icon pack e applica il tema. Le 411 associazioni sono candidate e possono variare tra versioni e regioni. Amazon Luna può richiedere la selezione manuale. Calendario statico.
 
 Nessun permesso Internet, pubblicità o tracker. La funzione Verifica app consulta localmente le attività avviabili e può richiedere la creazione di un collegamento sulla Home.
 
