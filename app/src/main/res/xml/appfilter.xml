@@ -357,6 +357,7 @@
 <item component="ComponentInfo{com.mcdonalds.mobileapp/mcdonalds.core.SplashActivity.White}" drawable="ic_mcdonalds"/>
 <item component="ComponentInfo{com.bk.ch/rbi.android.app.Launcher}" drawable="ic_burger_king_ch"/>
 <item component="ComponentInfo{com.bk.ch/rbi.android.app.MainActivity}" drawable="ic_burger_king_ch"/>
+<item component="ComponentInfo{org.chromium.webapk.ac2878438cd54ae94_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="ic_codespaces"/>
 <item component="ComponentInfo{com.samsung.android.goodlock/com.samsung.android.goodlock.MainActivity}" drawable="ic_good_lock"/>
 <item component="ComponentInfo{com.samsung.android.goodlock/com.samsung.android.goodlock.presentation.view.LaunchActivity}" drawable="ic_good_lock"/>
 <item component="ComponentInfo{com.samsung.android.goodlock/com.samsung.android.goodlock.presentation.view.PluginListActivity}" drawable="ic_good_lock"/>
