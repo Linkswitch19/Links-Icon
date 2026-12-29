@@ -176,38 +176,83 @@ public class Studio extends Activity {
     PackageManager pm=getPackageManager();
     List<ResolveInfo> apps=new ArrayList<>(pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0));
     Collections.sort(apps,new ResolveInfo.DisplayNameComparator(pm));
-    ArrayList<String> labels=new ArrayList<>(),shown=new ArrayList<>();
+    ArrayList<String> labels=new ArrayList<>(),shown=new ArrayList<>(),packages=new ArrayList<>(),components=new ArrayList<>();
+    Set<String> launched=new HashSet<>(),system=new HashSet<>(),known=new HashSet<>();
+    Map<String,String> mapped=new HashMap<>();
+    for(JSONObject row:rows.values()){
+      JSONArray a=row.optJSONArray("components");if(a==null)continue;
+      for(int k=0;k<a.length();k++){
+        String key=a.optString(k);mapped.put(key,row.optString("id"));known.add(key.split("/",2)[0]);
+      }
+    }
+    for(ResolveInfo app:apps){
+      String name=app.activityInfo.packageName;
+      labels.add(app.loadLabel(pm).toString());packages.add(name);launched.add(name);
+      components.add(name+"/"+app.activityInfo.name);
+    }
+    for(ApplicationInfo app:pm.getInstalledApplications(0)){
+      String name=app.packageName;
+      if((app.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0)system.add(name);
+      if(launched.contains(name))continue;
+      labels.add(app.loadLabel(pm).toString());packages.add(name);components.add("");
+    }
     ArrayList<Integer> positions=new ArrayList<>();
-    for(ResolveInfo app:apps)labels.add(app.loadLabel(pm).toString());
     LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
     EditText query=new EditText(this);Ui.search(query,"Cerca nome o pacchetto");box.addView(query);
-    ListView results=new ListView(this);box.addView(results,-1,Math.min(dp(370),getResources().getDisplayMetrics().heightPixels/2));
+    Spinner scope=new Spinner(this);
+    scope.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"App avviabili","Tutte le app visibili","App di sistema","Sistema senza avvio"}));
+    box.addView(scope,-1,dp(48));
+    CheckBox missing=new CheckBox(this);missing.setText("Solo senza corrispondenza");box.addView(missing);
+    ListView results=new ListView(this);box.addView(results,-1,Math.min(dp(360),getResources().getDisplayMetrics().heightPixels/3));
     TextView empty=new TextView(this);empty.setText("Nessuna app trovata");box.addView(empty);results.setEmptyView(empty);
     ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,shown);
     results.setAdapter(adapter);
     Runnable filter=()->{
       positions.clear();shown.clear();
       String term=query.getText().toString().trim().toLowerCase(Locale.ROOT);
-      for(int n=0;n<apps.size();n++){
-        String pkg=apps.get(n).activityInfo.packageName;
+      int mode=scope.getSelectedItemPosition();
+      for(int n=0;n<labels.size();n++){
+        String pkg=packages.get(n),component=components.get(n);
+        boolean hidden=component.isEmpty(),covered=hidden?known.contains(pkg):mapped.containsKey(component);
+        if((mode==0&&hidden)||(mode>=2&&!system.contains(pkg))||(mode==3&&!hidden)||(missing.isChecked()&&covered))continue;
         if((labels.get(n)+" "+pkg).toLowerCase(Locale.ROOT).contains(term)){
-          positions.add(n);shown.add(labels.get(n)+"\n"+pkg);
+          positions.add(n);shown.add(labels.get(n)+(covered?"  ✓":"")+(hidden?"  ·  senza avvio":"")+"\n"+pkg);
         }
       }
       adapter.notifyDataSetChanged();results.setSelection(0);
     };
+    scope.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+      public void onNothingSelected(AdapterView<?> v){}
+      public void onItemSelected(AdapterView<?> v,View row,int position,long key){filter.run();}
+    });
+    missing.setOnCheckedChangeListener((v,checked)->filter.run());
     query.addTextChangedListener(new android.text.TextWatcher(){
       public void beforeTextChanged(CharSequence t,int a,int b,int c){}
       public void onTextChanged(CharSequence t,int a,int b,int c){}
       public void afterTextChanged(android.text.Editable t){filter.run();}
     });
     filter.run();
-    AlertDialog picker=new AlertDialog.Builder(this).setTitle("Aggiungi app").setView(box).setNegativeButton("Annulla",null).show();
+    AlertDialog picker=new AlertDialog.Builder(this).setTitle("Aggiungi app").setView(box).setNegativeButton("Chiudi",null)
+      .setNeutralButton("Copia elenco",null).show();
+    picker.getButton(-3).setOnClickListener(v->{
+      if(positions.isEmpty())return;
+      new AlertDialog.Builder(this).setTitle("Copiare "+positions.size()+" voci?").setMessage("Gli appunti conterranno nomi e pacchetti dei risultati filtrati. Controlla l’elenco prima di condividerlo.")
+        .setNegativeButton("Annulla",null).setPositiveButton("Copia",(d,w)->{
+          StringBuilder out=new StringBuilder();
+          for(int i:positions)out.append(labels.get(i)).append(" · ").append(packages.get(i)).append("\n");
+          getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("App",out.toString()));
+        }).show();
+    });
     results.setOnItemClickListener((parent,view,pos,key)->{
-      int i=positions.get(pos);picker.dismiss();
+      int i=positions.get(pos);String component=components.get(i);
+      if(component.isEmpty()){
+        new AlertDialog.Builder(this).setTitle(labels.get(i)).setMessage(packages.get(i)+"\n\nNessuna attività di avvio rilevata. Puoi copiare il nome per preparare il PNG. L’associazione automatica non è disponibile.")
+          .setNegativeButton("Chiudi",null).setPositiveButton("Copia nome",(d,w)->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("App",labels.get(i)+" · "+packages.get(i)))).show();
+        return;
+      }
+      picker.dismiss();
       try{
-        ActivityInfo a=apps.get(i).activityInfo;String component=a.packageName+"/"+a.name;
-        for(JSONObject o:rows.values())if(o.getJSONArray("components").toString().replace("\\/","/").contains("\""+component+"\"")){edit(o.getString("id"));return;}
+        if(mapped.containsKey(component)){edit(mapped.get(component));return;}
         pick(new JSONObject().put("id","user"+UUID.randomUUID()).put("name",labels.get(i)).put("components",new JSONArray().put(component)));
       }catch(Exception e){message(e.toString());}
     });

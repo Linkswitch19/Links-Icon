@@ -1,4 +1,4 @@
-# Links Icon · 1.10
+# Links Icon · 1.11
 
 **[Linkswitch19](https://github.com/Linkswitch19) · 2026**
 
@@ -13,6 +13,8 @@ In Studio sviluppatore → Pubblica release → App scegli Patch, Minor, Major o
 
 Installa e apri Links Icon. In Theme Park scegli Links Icon. Se hai installato Links Icon Pack, apri Links Icon per nascondere la voce base e scegli il pacchetto con lo scrigno. Dopo la rimozione del pack riapri Links Icon per ripristinare la voce base. Ogni ZIP di reference include 00_Catalogo.png, la tavola di tutte le icone locali.
 Links Icon usa la variante trasparente nel tema. Cartella è un disegno opzionale senza associazione automatica. Se usi un catalogo remoto sincronizzalo prima di rigenerare il pack.
+
+Studio → ＋ App mostra anche le app di sistema visibili ad Android. Senza attività di avvio è possibile copiarne il nome. Il filtro controlla il catalogo locale, senza leggere il tema Samsung. Tutte le app è una grafica manuale.
 
 ## Cartella Links
 
@@ -32,7 +34,7 @@ I workflow funzionano sul ramo main. Abilita Actions nel repository e consenti l
 
 Quando la modalità sviluppatore è attiva trovi Studio anche in alto nella galleria sugli schermi da 355 dp. In Studio i comandi si spostano a sinistra da 660 dp. Su schermi compatti in orizzontale scorri i comandi se necessario. Tocca una riga per cambiare il PNG o usa la spunta per includere o escludere l’icona.
 
-In Crediti tocca sette volte Versione 1.10. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
+In Crediti tocca sette volte Versione 1.11. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
 
 - Genera prompt multiagente → seleziona gruppo e abiti → Genera → Esporta ZIP. Estrai il testo e allega STILE e ABITO insieme al logo originale. La voce archivio completo contiene tutte le alternative.
 

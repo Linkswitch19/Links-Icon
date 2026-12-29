@@ -6,7 +6,7 @@ catalog=root/'catalog.json'
 mapping=root/'map.txt'
 groups=json.loads(catalog.read_text())
 names={a[0].lower() for g in groups for a in g['apps']}
-for key,label in [('links_icon','Links Icon'),('cartella','Cartella')]:
+for key,label in [('links_icon','Links Icon'),('cartella','Cartella'),('all_apps','Tutte le app')]:
     if key not in names:
         groups[0]['apps'].append([key,label])
         names.add(key)

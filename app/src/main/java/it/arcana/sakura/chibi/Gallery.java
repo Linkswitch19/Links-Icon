@@ -47,7 +47,7 @@ public class Gallery extends Activity {
   void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.10";}
+    catch(Exception e){return "1.11";}
   }
   void updates(boolean manual){
     android.content.SharedPreferences prefs=getSharedPreferences("studio",0);

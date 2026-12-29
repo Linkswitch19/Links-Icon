@@ -1,14 +1,14 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
 <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/ic_cartella"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-<TextView android:id="@+id/edit_folder" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="23" android:contentDescription="Modifica cartella"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34" android:orientation="horizontal" android:paddingLeft="12dp" android:paddingRight="12dp">
+<TextView android:id="@+id/edit_folder" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="32" android:contentDescription="Modifica cartella"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="27" android:orientation="horizontal" android:paddingLeft="12dp" android:paddingRight="12dp">
 <ImageView android:id="@+id/slot0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="3dp" android:scaleType="fitCenter" android:src="@android:drawable/ic_input_add"/>
 <ImageView android:id="@+id/slot1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="3dp" android:scaleType="fitCenter" android:src="@android:drawable/ic_input_add"/>
 </LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34" android:orientation="horizontal" android:paddingLeft="12dp" android:paddingRight="12dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="27" android:orientation="horizontal" android:paddingLeft="12dp" android:paddingRight="12dp">
 <ImageView android:id="@+id/slot2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="3dp" android:scaleType="fitCenter" android:src="@android:drawable/ic_input_add"/>
 <ImageView android:id="@+id/slot3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="3dp" android:scaleType="fitCenter" android:src="@android:drawable/ic_input_add"/>
 </LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9"/>
+<TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="14"/>
 </LinearLayout></FrameLayout>
