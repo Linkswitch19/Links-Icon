@@ -1,0 +1,376 @@
+package it.arcana.sakura.chibi;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.os.*;
+import android.text.*;
+import android.util.LruCache;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.util.*;
+
+public class Gallery extends Activity {
+  int pink = 0xffffbad5, white = 0xfffff3ee, bg = 0xff1d1525, card = 0xff322438;
+  int cat = 0, pending;
+  String[] labels = {
+    "Tutte",
+    "Sistema",
+    "Google e IA",
+    "Social",
+    "Media e giochi",
+    "Servizi",
+    "Good Lock",
+    "Extra Samsung",
+    "Insieme"
+  };
+  ArrayList<Integer> items = new ArrayList<>();
+  TextView[] chips = new TextView[9];
+  TextView count;
+  EditText query;
+  GridView grid;
+  LruCache<Integer, Bitmap> cache = new LruCache<>(100);
+
+  int dp(int x) {
+    return Math.round(getResources().getDisplayMetrics().density * x);
+  }
+
+  GradientDrawable box(int c) {
+    GradientDrawable b = new GradientDrawable();
+    b.setColor(c);
+    b.setCornerRadius(dp(18));
+    return b;
+  }
+
+  TextView text(String s, int size, int c) {
+    TextView v = new TextView(this);
+    v.setText(s);
+    v.setTextColor(c);
+    v.setTextSize(size);
+    v.setGravity(Gravity.CENTER);
+    return v;
+  }
+
+  void filter() {
+    String q = query.getText().toString().trim().toLowerCase(Locale.ROOT);
+    items.clear();
+    for (int i = 0; i < Data.names.length; i++)
+      if ((cat == 0
+              || Data.cats[i] == cat
+              || (cat == 8
+                  && Arrays.asList(
+                          R.drawable.ic_amazon_shopping,
+                          R.drawable.ic_archivio,
+                          R.drawable.ic_bixby,
+                          R.drawable.ic_discord,
+                          R.drawable.ic_firefox,
+                          R.drawable.ic_github,
+                          R.drawable.ic_nice_catch,
+                          R.drawable.ic_revanced_manager,
+                          R.drawable.ic_smartthings,
+                          R.drawable.ic_samsung_members,
+                          R.drawable.ic_reddit)
+                      .contains(Data.ids[i])))
+          && Data.names[i].toLowerCase(Locale.ROOT).contains(q)) items.add(i);
+    for (int j = 0; j < 9; j++) {
+      chips[j].setBackground(box(j == cat ? pink : card));
+      chips[j].setTextColor(j == cat ? bg : white);
+    }
+    count.setText(
+        items.size() == 0 ? "Nessun risultato" : items.size() + " / " + Data.names.length);
+    adapter.notifyDataSetChanged();
+    grid.setSelection(0);
+  }
+
+  BaseAdapter adapter =
+      new BaseAdapter() {
+        public int getCount() {
+          return items.size();
+        }
+
+        public Integer getItem(int i) {
+          return items.get(i);
+        }
+
+        public long getItemId(int i) {
+          return items.get(i);
+        }
+
+        public View getView(int i, View old, ViewGroup parent) {
+          LinearLayout tile = (LinearLayout) old;
+          if (tile == null) {
+            tile = new LinearLayout(Gallery.this);
+            tile.setOrientation(1);
+            tile.setGravity(17);
+            tile.setBackground(box(card));
+            tile.addView(new ImageView(Gallery.this), -1, dp(114));
+            TextView t = text("", 12, white);
+            t.setMaxLines(2);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            tile.addView(t, -1, dp(40));
+          }
+          int k = items.get(i);
+          Bitmap b = cache.get(k);
+          if (b == null) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inSampleSize = 2;
+            b = BitmapFactory.decodeResource(getResources(), Data.ids[k], o);
+            cache.put(k, b);
+          }
+          ((ImageView) tile.getChildAt(0)).setImageBitmap(b);
+          ((TextView) tile.getChildAt(1)).setText(Data.names[k]);
+          return tile;
+        }
+      };
+
+  public void onCreate(Bundle state) {
+    super.onCreate(state);
+    if (state != null) {
+      pending = state.getInt("pending");
+      cat = state.getInt("cat");
+    }
+    LinearLayout root = new LinearLayout(this);
+    root.setOrientation(1);
+    root.setBackgroundColor(bg);
+    root.setPadding(dp(12), dp(8), dp(12), 0);
+    FrameLayout frame = new FrameLayout(this);
+    frame.setBackgroundColor(bg);
+    frame.setFitsSystemWindows(true);
+    frame.addView(root);
+    setContentView(frame);
+    LinearLayout bar = new LinearLayout(this);
+    bar.setGravity(16);
+    ImageView logo = new ImageView(this);
+    logo.setImageResource(R.drawable.arcana);
+    bar.addView(logo, dp(56), dp(56));
+    TextView title = text("Links Icon", 23, white);
+    title.setTypeface(Typeface.SERIF, Typeface.BOLD);
+    LinearLayout heading = new LinearLayout(this);
+    heading.setOrientation(LinearLayout.VERTICAL);
+    heading.addView(title, -1, -2);
+
+    bar.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
+    count = text("", 13, pink);
+    LinearLayout actions = new LinearLayout(this);
+    actions.setOrientation(LinearLayout.VERTICAL);
+    TextView credits = text("Crediti", 14, pink);
+    credits.setBackground(box(card));
+    credits.setOnClickListener(v -> showCredits());
+    actions.addView(credits, dp(76), dp(48));
+    bar.addView(actions);
+
+    heading.addView(count, -1, -2);
+    root.addView(bar);
+    Button manage=new Button(this); manage.setText("Gestisci e installa icone");manage.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));root.addView(manage,-1,dp(48));
+    query = new EditText(this);
+    query.setHint("Cerca un’app");
+    query.setHintTextColor(0xffcbafc3);
+    query.setTextColor(white);
+    query.setSingleLine();
+    query.setBackground(box(card));
+    query.setPadding(dp(16), 0, dp(12), 0);
+    query.setId(123);
+    root.addView(query, -1, dp(48));
+    HorizontalScrollView scroll = new HorizontalScrollView(this);
+    LinearLayout row = new LinearLayout(this);
+    scroll.addView(row);
+    scroll.setHorizontalScrollBarEnabled(false);
+    for (int j = 0; j < 9; j++) {
+      final int k = j;
+      TextView v = chips[j] = text(labels[j], 14, white);
+      v.setPadding(dp(15), 0, dp(15), 0);
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(40));
+      lp.setMargins(0, dp(10), dp(6), dp(10));
+      row.addView(v, j == 8 ? 1 : -1, lp);
+      v.setOnClickListener(
+          x -> {
+            cat = k;
+            filter();
+          });
+    }
+    root.addView(scroll, -1, dp(60));
+    grid = new GridView(this);
+    grid.setNumColumns(GridView.AUTO_FIT);
+    grid.setColumnWidth(dp(116));
+    grid.setHorizontalSpacing(dp(7));
+    grid.setVerticalSpacing(dp(8));
+    grid.setAdapter(adapter);
+    grid.setOnItemClickListener((p, v, i, id) -> show(items.get(i)));
+    root.addView(grid, -1, 0);
+    grid.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1));
+    query.addTextChangedListener(
+        new TextWatcher() {
+          public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+
+          public void onTextChanged(CharSequence s, int a, int b, int c) {}
+
+          public void afterTextChanged(Editable s) {
+            filter();
+          }
+        });
+    filter();
+  }
+
+  private void showCredits() {
+    final String profile = "https://github.com/Linkswitch19";
+    LinearLayout panel = new LinearLayout(this);
+    panel.setOrientation(LinearLayout.VERTICAL);
+    panel.setGravity(Gravity.CENTER);
+    panel.setBackgroundColor(bg);
+    panel.setPadding(dp(16), dp(18), dp(16), dp(18));
+    ImageView emblem = new ImageView(this);
+    emblem.setImageResource(R.drawable.arcana);
+    panel.addView(emblem, dp(100), dp(100));
+    TextView name = text("Links Icon", 24, white);
+    name.setTypeface(Typeface.SERIF, Typeface.BOLD);
+    panel.addView(name);
+    panel.addView(text("Linkswitch19 · 2026", 18, pink), -1, dp(42));
+    TextView link = text(profile, 14, white);
+    link.setTextIsSelectable(true);
+    panel.addView(link);
+    Button github = new Button(this);
+    github.setText("Apri profilo GitHub");
+    github.setAllCaps(false);
+    github.setTextColor(bg);
+    github.setBackground(box(pink));
+    github.setOnClickListener(v -> {
+      try {
+        startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(profile)));
+      } catch (ActivityNotFoundException e) {
+        Toast.makeText(this, "Nessun browser disponibile. Puoi copiare il link.", Toast.LENGTH_LONG).show();
+      }
+    });
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(50));
+    lp.topMargin = dp(18);
+    panel.addView(github, lp);
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(panel);
+    new AlertDialog.Builder(this).setTitle("Crediti").setView(scroll)
+        .setNegativeButton("Chiudi", null).show();
+  }
+
+  void check(final int k) {
+    String term =
+        Data.names[k].equals("Amazon Luna")
+            ? "luna"
+            : Data.names[k].equals("Samsung Shop")
+                ? "shop"
+                : Data.names[k].equals("Smart Switch")
+                    ? "smart switch"
+                    : Data.names[k].equals("NotebookLM") ? "notebook" : "meet";
+    android.content.pm.PackageManager pm = getPackageManager();
+    ArrayList<String> names = new ArrayList<>();
+    ArrayList<ComponentName> comps = new ArrayList<>();
+    for (android.content.pm.ResolveInfo a :
+        pm.queryIntentActivities(
+            new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+      String label = a.loadLabel(pm).toString();
+      if (label.toLowerCase(Locale.ROOT).contains(term)) {
+        ComponentName cn = new ComponentName(a.activityInfo.packageName, a.activityInfo.name);
+        names.add(label + "\n" + cn.flattenToString());
+        comps.add(cn);
+      }
+    }
+    AlertDialog.Builder ui =
+        new AlertDialog.Builder(this).setTitle("Verifica app").setNegativeButton("Chiudi", null);
+    if (names.isEmpty())
+      ui.setMessage(
+          "Nessuna app corrispondente visibile. Se è un collegamento web, può dipendere dal"
+              + " browser.");
+    else
+      ui.setItems(
+          names.toArray(new String[0]),
+          (dialog, i) -> {
+            ComponentName cn = comps.get(i);
+            android.content.pm.ShortcutManager sm =
+                getSystemService(android.content.pm.ShortcutManager.class);
+            if (sm == null || !sm.isRequestPinShortcutSupported()) {
+              Toast.makeText(this, "Collegamenti non supportati", 1).show();
+              return;
+            }
+            new AlertDialog.Builder(this)
+                .setTitle("Aggiungi alla Home?")
+                .setMessage(
+                    names.get(i)
+                        + "\n\n"
+                        + "Crea un collegamento con l’icona chibi. Il menu delle app resta"
+                        + " invariato.")
+                .setNegativeButton("Annulla", null)
+                .setPositiveButton(
+                    "Aggiungi",
+                    (dd, ww) -> {
+                      try {
+                        sm.requestPinShortcut(
+                            new android.content.pm.ShortcutInfo.Builder(this, "arcana_" + k)
+                                .setShortLabel(Data.names[k])
+                                .setIcon(
+                                    android.graphics.drawable.Icon.createWithResource(
+                                        this, Data.ids[k]))
+                                .setIntent(Intent.makeMainActivity(cn))
+                                .build(),
+                            null);
+                      } catch (RuntimeException e) {
+                        Toast.makeText(this, "Impossibile creare il collegamento", 1).show();
+                      }
+                    })
+                .show();
+          });
+    ui.show();
+  }
+
+  void show(int k) {
+    ImageView img = new ImageView(this);
+    img.setImageResource(Data.ids[k]);
+    img.setAdjustViewBounds(true);
+    img.setMaxHeight(Math.min(dp(370), getResources().getDisplayMetrics().heightPixels / 2));
+    img.setBackgroundColor(bg);
+    img.setOnClickListener(
+        v -> {
+          v.setSelected(!v.isSelected());
+          v.setBackgroundColor(v.isSelected() ? white : bg);
+        });
+    AlertDialog.Builder preview =
+        new AlertDialog.Builder(this)
+            .setTitle(Data.names[k])
+            .setMessage("512 × 512   ·   Tocca per cambiare sfondo")
+            .setView(img)
+            .setNegativeButton("Chiudi", null)
+            .setPositiveButton(
+                "Salva PNG",
+                (d, w) -> {
+                  pending = k;
+                  startActivityForResult(
+                      new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                          .addCategory(Intent.CATEGORY_OPENABLE)
+                          .setType("image/png")
+                          .putExtra(Intent.EXTRA_TITLE, Data.names[k] + ".png"),
+                      7);
+                });
+    if (Arrays.asList("Amazon Luna", "Samsung Shop", "Smart Switch", "Meet", "NotebookLM")
+        .contains(Data.names[k])) preview.setNeutralButton("Verifica app", (d, w) -> check(k));
+    preview.show();
+  }
+
+  protected void onSaveInstanceState(Bundle b) {
+    super.onSaveInstanceState(b);
+    b.putInt("pending", pending);
+    b.putInt("cat", cat);
+  }
+
+  protected void onActivityResult(int r, int c, Intent d) {
+    super.onActivityResult(r, c, d);
+    if (r != 7 || c != RESULT_OK || d == null) return;
+    try (InputStream in = getResources().openRawResource(Data.ids[pending]);
+        OutputStream out = getContentResolver().openOutputStream(d.getData())) {
+      byte[] b = new byte[16384];
+      int n;
+      while ((n = in.read(b)) > 0) out.write(b, 0, n);
+    } catch (Exception e) {
+      Toast.makeText(this, "Salvataggio non riuscito", 1).show();
+      return;
+    }
+    Toast.makeText(this, "PNG salvato", 0).show();
+  }
+}

@@ -1,0 +1,400 @@
+[
+  {
+    "category": "Sistema e utilità",
+    "file": "01_Sistema",
+    "apps": [
+      [
+        "Telefono",
+        "Telefono"
+      ],
+      [
+        "Messaggi",
+        "Messaggi"
+      ],
+      [
+        "Camera",
+        "Camera"
+      ],
+      [
+        "Galleria",
+        "Galleria"
+      ],
+      [
+        "Impostazioni",
+        "Impostazioni"
+      ],
+      [
+        "Orologio",
+        "Orologio"
+      ],
+      [
+        "Calcolatrice",
+        "Calcolatrice"
+      ],
+      [
+        "Rubrica",
+        "Rubrica"
+      ],
+      [
+        "Calendario",
+        "Calendario"
+      ],
+      [
+        "Notes",
+        "Notes"
+      ],
+      [
+        "Archivio",
+        "Archivio"
+      ],
+      [
+        "Registratore_vocale",
+        "Registratore vocale"
+      ],
+      [
+        "Samsung_Health",
+        "Samsung Health"
+      ],
+      [
+        "Creative_Studio",
+        "Creative Studio"
+      ],
+      [
+        "Galaxy_Wearable",
+        "Galaxy Wearable"
+      ],
+      [
+        "Samsung_Internet",
+        "Samsung Internet"
+      ],
+      [
+        "Galaxy_Store",
+        "Galaxy Store"
+      ],
+      [
+        "Samsung_Wallet",
+        "Samsung Wallet"
+      ],
+      [
+        "SmartThings",
+        "SmartThings"
+      ],
+      [
+        "Bixby",
+        "Bixby"
+      ]
+    ]
+  },
+  {
+    "category": "Google, web e intelligenza artificiale",
+    "file": "02_Google_AI",
+    "apps": [
+      [
+        "Google",
+        "Google"
+      ],
+      [
+        "Google_Play_Store",
+        "Google Play Store"
+      ],
+      [
+        "Google_Wallet",
+        "Google Wallet"
+      ],
+      [
+        "Gemini",
+        "Gemini"
+      ],
+      [
+        "Chrome",
+        "Chrome"
+      ],
+      [
+        "Gmail",
+        "Gmail"
+      ],
+      [
+        "Maps",
+        "Maps"
+      ],
+      [
+        "Drive",
+        "Drive"
+      ],
+      [
+        "Google_Foto",
+        "Google Foto"
+      ],
+      [
+        "Find_Hub",
+        "Find Hub"
+      ],
+      [
+        "Firefox",
+        "Firefox"
+      ],
+      [
+        "ChatGPT",
+        "ChatGPT"
+      ],
+      [
+        "Perplexity",
+        "Perplexity"
+      ],
+      [
+        "microG",
+        "Impostazioni microG"
+      ],
+      [
+        "Google_Meet",
+        "Meet"
+      ],
+      [
+        "NotebookLM",
+        "NotebookLM"
+      ],
+      [
+        "Claude",
+        "Claude"
+      ]
+    ]
+  },
+  {
+    "category": "Social e comunicazione",
+    "file": "03_Social",
+    "apps": [
+      [
+        "Discord",
+        "Discord"
+      ],
+      [
+        "WhatsApp",
+        "WhatsApp"
+      ],
+      [
+        "Facebook",
+        "Facebook"
+      ],
+      [
+        "Instagram",
+        "Instagram"
+      ],
+      [
+        "TikTok",
+        "TikTok"
+      ],
+      [
+        "Pinterest",
+        "Pinterest"
+      ],
+      [
+        "LinkedIn",
+        "LinkedIn"
+      ],
+      [
+        "WEBTOON",
+        "WEBTOON"
+      ],
+      [
+        "Outlook",
+        "Outlook"
+      ],
+      [
+        "Authenticator",
+        "Authenticator"
+      ],
+      [
+        "GitHub",
+        "GitHub"
+      ],
+      [
+        "Tapo",
+        "Tapo"
+      ],
+      [
+        "Reddit",
+        "Reddit"
+      ]
+    ]
+  },
+  {
+    "category": "Multimedia e gaming",
+    "file": "04_Media_Gaming",
+    "apps": [
+      [
+        "Netflix",
+        "Netflix"
+      ],
+      [
+        "Disney_Plus",
+        "Disney+"
+      ],
+      [
+        "Prime_Video",
+        "Prime Video"
+      ],
+      [
+        "Spotify",
+        "Spotify"
+      ],
+      [
+        "YouTube_Music",
+        "YouTube Music"
+      ],
+      [
+        "YouTube_ReVanced",
+        "YouTube ReVanced"
+      ],
+      [
+        "ReVanced_Manager",
+        "ReVanced Manager"
+      ],
+      [
+        "Crunchyroll",
+        "Crunchyroll"
+      ],
+      [
+        "Steam",
+        "Steam"
+      ],
+      [
+        "Amazon_Luna",
+        "Amazon Luna"
+      ],
+      [
+        "Gaming_Hub",
+        "Gaming Hub"
+      ],
+      [
+        "Zenless_Zone_Zero",
+        "Zenless Zone Zero"
+      ],
+      [
+        "OneFootball",
+        "OneFootball"
+      ]
+    ]
+  },
+  {
+    "category": "Servizi, acquisti e finanza",
+    "file": "05_Servizi",
+    "apps": [
+      [
+        "PayPal",
+        "PayPal"
+      ],
+      [
+        "Revolut",
+        "Revolut"
+      ],
+      [
+        "Poste_Italiane",
+        "Poste Italiane"
+      ],
+      [
+        "PosteMobile",
+        "PosteMobile"
+      ],
+      [
+        "Amazon_Shopping",
+        "Amazon Shopping"
+      ],
+      [
+        "AfterShip",
+        "AfterShip"
+      ],
+      [
+        "McDonalds",
+        "McDonald's"
+      ],
+      [
+        "Burger_King_CH",
+        "Burger King CH"
+      ]
+    ]
+  },
+  {
+    "category": "Good Lock e personalizzazione",
+    "file": "06_Good_Lock",
+    "apps": [
+      [
+        "Good_Lock",
+        "Good Lock"
+      ],
+      [
+        "Theme_Park",
+        "Theme Park"
+      ],
+      [
+        "Keys_Cafe",
+        "Keys Cafe"
+      ],
+      [
+        "Game_Booster_Plus",
+        "Game Booster+"
+      ],
+      [
+        "Routines_Plus",
+        "Routines+"
+      ],
+      [
+        "Nice_Catch",
+        "Nice Catch"
+      ],
+      [
+        "Sound_Assistant",
+        "Sound Assistant"
+      ],
+      [
+        "One_Hand_Operation_Plus",
+        "One Hand Operation+"
+      ],
+      [
+        "Gallery_Assistant",
+        "Gallery Assistant"
+      ],
+      [
+        "Camera_Assistant",
+        "Camera Assistant"
+      ]
+    ]
+  },
+  {
+    "category": "Extra Samsung — identificazione indicativa",
+    "file": "07_Extra_Samsung",
+    "apps": [
+      [
+        "Samsung_Members",
+        "Samsung Members"
+      ],
+      [
+        "Samsung_Tips",
+        "Samsung Tips"
+      ],
+      [
+        "Samsung_Find",
+        "Samsung Find"
+      ],
+      [
+        "Samsung_Global_Goals",
+        "Samsung Global Goals"
+      ],
+      [
+        "Samsung_Shop",
+        "Samsung Shop"
+      ],
+      [
+        "Samsung_TV_Plus",
+        "Samsung TV Plus"
+      ],
+      [
+        "Samsung_News",
+        "Samsung News"
+      ],
+      [
+        "Smart_Switch",
+        "Smart Switch"
+      ]
+    ]
+  }
+]

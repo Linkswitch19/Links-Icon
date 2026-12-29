@@ -1,0 +1,29 @@
+name: Aggiorna catalogo Links Icon
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/src/main/res/drawable-nodpi/ic_*.png'
+      - 'tools/catalog.json'
+      - 'tools/map.txt'
+      - 'tools/generate.py'
+permissions:
+  contents: write
+concurrency:
+  group: links-catalog
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 tools/generate.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets app/src/main/res/xml app/src/main/java/it/arcana/sakura/chibi/Data.java
+          git diff --cached --quiet || git commit -m "Aggiorna indice delle icone"
+          git push origin HEAD:main
