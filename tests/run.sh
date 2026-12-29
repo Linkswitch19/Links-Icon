@@ -20,4 +20,6 @@ for key in ic_amazon_luna ic_firefox; do
   grep -Fq "$key" "$t/names"
   unzip -p "$t/all.apk" assets/appfilter.xml | grep -F "$key" >/dev/null
 done
+java com.sun.tools.javac.Main -cp "$t:build/sign.jar" -d "$t" app/src/main/java/it/arcana/sakura/chibi/ReferenceKit.java tests/ReferenceKitTest.java
+java -cp "$t:build/sign.jar" it.arcana.sakura.chibi.ReferenceKitTest
 echo OK

@@ -135,11 +135,13 @@ public class Studio extends Activity {
   }
   protected void onActivityResult(int request,int result,Intent data){
     super.onActivityResult(request,result,data);
-    if(request==74&&result==RESULT_OK&&data!=null){
+    if((request==74||request==75)&&result==RESULT_OK&&data!=null){
+      String spec=request==74?"{}":prefs.getString("kitSpec","");
       work(()->{try(java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(getContentResolver().openOutputStream(data.getData()))){
-        for(int res:new int[]{R.drawable.ic_camera,R.drawable.ic_messaggi,R.drawable.ic_telefono,R.drawable.ic_firefox,R.drawable.ic_discord})
-          Pack.put(z,getResources().getResourceEntryName(res)+".png",Pack.bytes(getResources().openRawResource(res),4000000));
-      }},()->message("5 reference salvate. Estrai lo ZIP e allega le immagini al prompt."));return;
+        catalogSheet(z);
+        references(new org.json.JSONObject(spec)).write(z,path->path.startsWith("refs/")?getAssets().open(path):
+          getResources().openRawResource(getResources().getIdentifier(path,"drawable",getPackageName())));
+      }},()->message("ZIP salvato. Estrai e apri 00_LEGGIMI.txt. Allega le immagini indicate e il logo dell’app."));return;
     }
     if(request==55&&getPackageManager().canRequestPackageInstalls()){install();return;}
     if(request!=42||result!=RESULT_OK||data==null)return;
@@ -265,5 +267,41 @@ public class Studio extends Activity {
     new AlertDialog.Builder(this).setTitle("Catalogo GitHub").setMessage("Repository pubblico · autore/progetto/ramo. Dopo il primo collegamento controllo gli aggiornamenti all’apertura di questa sezione ogni 24 ore. I PNG personali restano sul telefono.")
       .setView(input).setPositiveButton("Sincronizza",(d,w)->{String repo=input.getText().toString().trim();work(()->download(repo),()->message("Catalogo sincronizzato. Genera il pacchetto per applicarlo."));})
       .setNeutralButton("Solo offline",(d,w)->{prefs.edit().remove("repo").remove("catalog").apply();recreate();}).setNegativeButton("Chiudi",null).show();
+  }
+
+  ReferenceKit references(org.json.JSONObject o)throws Exception{
+    return new ReferenceKit(new String(Pack.bytes(getAssets().open("prompt.txt"),50000),"UTF-8"),o.optString("title"),o.optString("cast"),
+      o.optInt("rin"),o.optInt("saber"),o.optInt("sakura"),o.optString("face"),o.optString("pose"));
+  }
+  void catalogSheet(java.util.zip.ZipOutputStream z)throws Exception{
+    int n=rows.size(),cols=Math.max(1,(int)Math.ceil(Math.sqrt(n))),cell=Math.min(240,3072/cols);
+    Bitmap page=Bitmap.createBitmap(cols*cell,Math.max(1,(n+cols-1)/cols)*cell,Bitmap.Config.ARGB_8888);
+    Canvas c=new Canvas(page);c.drawColor(0xff261e30);
+    Paint brush=new Paint(Paint.FILTER_BITMAP_FLAG);
+    int i=0;
+    for(String id:rows.keySet()){
+      try(InputStream in=source(id)){
+        BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=2;
+        Bitmap b=BitmapFactory.decodeStream(in,null,opts);
+        if(b==null)throw new IOException(id);
+        float f=cell*.91f/Math.max(b.getWidth(),b.getHeight());
+        float x=(i%cols+.5f)*cell,y=(i/cols+.5f)*cell,w=b.getWidth()*f/2,h=b.getHeight()*f/2;
+        c.drawBitmap(b,null,new RectF(x-w,y-h,x+w,y+h),brush);b.recycle();i++;
+      }
+    }
+    z.putNextEntry(new java.util.zip.ZipEntry("00_Catalogo.png"));
+    try{if(!page.compress(Bitmap.CompressFormat.PNG,100,z))throw new IOException("Esportazione catalogo");}
+    finally{page.recycle();z.closeEntry();}
+  }
+  protected void onResume(){super.onResume();syncPack(this);}
+  static boolean syncPack(Activity a){
+    PackageManager pm=a.getPackageManager();
+    boolean custom;
+    try{custom=pm.getApplicationInfo("it.linkswitch19.linksicon.pack",0).enabled;}
+    catch(PackageManager.NameNotFoundException e){custom=false;}
+    ComponentName component=new ComponentName(a,"it.arcana.sakura.chibi.BuiltinPack");
+    int state=custom?PackageManager.COMPONENT_ENABLED_STATE_DISABLED:PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
+    if(pm.getComponentEnabledSetting(component)!=state)pm.setComponentEnabledSetting(component,state,PackageManager.DONT_KILL_APP);
+    return custom;
   }
 }

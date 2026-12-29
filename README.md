@@ -1,4 +1,4 @@
-# Links Icon · 1.4
+# Links Icon · 1.6
 
 **[Linkswitch19](https://github.com/Linkswitch19) · 2026**
 
@@ -11,23 +11,24 @@ In Studio sviluppatore → Pubblica release → App scegli Patch, Minor, Major o
 
 ## Installazione per gli utenti
 
-Installa soltanto Links-Icon-X.Y.apk dalla release ufficiale. In Good Lock → Theme Park → Icone apri un tema, scegli Iconpack → Links Icon, salva e applica. Links Icon Pack è la variante personalizzata facoltativa degli sviluppatori. Non servono account, ZIP o token. Dopo un aggiornamento riseleziona Links Icon se il tema mostra ancora le vecchie immagini.
+Installa e apri Links Icon. In Theme Park scegli Links Icon. Se hai installato Links Icon Pack, apri Links Icon per nascondere la voce base e scegli il pacchetto con lo scrigno. Dopo la rimozione del pack riapri Links Icon per ripristinare la voce base. Ogni ZIP di reference include 00_Catalogo.png, la tavola di tutte le icone locali.
 
 ## Release automatiche
 
 I workflow funzionano sul ramo main. Abilita Actions nel repository e consenti la scrittura dei contenuti ai workflow. Se main richiede una pull request, il commit generato dal workflow del catalogo può essere bloccato. Non disabilitare le protezioni per aggirare un errore.
 
 - **Catalogo**. Le modifiche ai PNG ic_*.png, al catalogo, alla mappa o al generatore attivano catalog.yml. Se l'indice cambia, viene creato un archivio con index.json e i PNG, accompagnato da note su aggiunte, modifiche e rimozioni. Si parte da icons-v1.0.0. Il tag avanza di una patch per pubblicazione. Le release del catalogo non sostituiscono la release principale dell'app.
-- **Applicazione**. Ogni modifica alle icone su main avvia anche la compilazione dell’APK completo. Il workflow calcola la patch successiva dai tag Git (1.4, 1.4.1, 1.4.2…). Per una nuova serie imposta versionName X.Y e incrementa versionCode in app/build.gradle. Nessun aggiornamento silenzioso.
+- **Applicazione**. Ogni modifica alle icone su main avvia anche la compilazione dell’APK completo. Il workflow calcola la patch successiva dai tag Git (1.6, 1.6.1, 1.6.2…). Per una nuova serie imposta versionName X.Y e incrementa versionCode in app/build.gradle. Nessun aggiornamento silenzioso.
 - **Firma**. In Settings → Secrets and variables → Actions configura LINKS_KEYSTORE_B64 (contenuto base64 del keystore PKCS12 a chiave singola) e LINKS_KEYSTORE_PASSWORD (password comune al keystore e alla chiave). Usa la stessa chiave per gli aggiornamenti. Non inserire mai questi valori nel codice. Se mancano i Secrets la pubblicazione dell'APK si ferma. Dopo la configurazione puoi rilanciarla da Actions → Pubblica APK Links Icon → Run workflow.
 - **Dal telefono**. Collega il repository pubblico su main e un token fine-grained con Contents e Actions in lettura e scrittura. Studio sviluppatore → Pubblica release avvia il workflow scelto sul codice già inviato. Il comando non carica bozze locali. Verifica l'esito su Actions. Un tag esistente non viene sovrascritto.
 - **Avviso in app**. Anche senza configurare GitHub, all'apertura della galleria viene controllata la release principale al massimo una volta ogni 24 ore dopo una verifica riuscita. Crediti → Verifica aggiornamenti forza il controllo. Il pulsante Scarica APK apre il download nel browser. Conferma l’aggiornamento in Android. Nessun servizio in background.
 
 ## Studio sviluppatore
 
-In Crediti tocca sette volte Versione 1.4. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
+In Crediti tocca sette volte Versione 1.6. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
 
-- Per preparare un disegno scegli Genera prompt multiagente. Indica nome e funzione, gruppo, variante di Rin, espressione e posa. Copia il testo e allega il logo e le reference estratte da Esporta 5 reference PNG. L’app prepara le istruzioni per un generatore esterno.
+- Genera prompt multiagente → seleziona gruppo e abiti → Genera → Esporta ZIP. Estrai il testo e allega STILE e ABITO insieme al logo originale. La voce archivio completo contiene tutte le alternative.
+
 - Per usare un fork apri Crea un fork su GitHub e completa la procedura nel browser. In GitHub nella gestione sincronizza autore/repository/main. I repository devono essere pubblici e avere la struttura di Links Icon. Per evitare pubblicazioni sul progetto originale controlla la destinazione prima di confermare.
 - In Account e repository inserisci un token GitHub fine-grained a scadenza breve limitato al solo repository con Contents in lettura e scrittura. Il token è tenuto in memoria nella sessione di gestione. Usa Disconnetti token per eliminarlo dalla sessione e GitHub per revocarlo. Non salvarlo nei sorgenti. La verifica iniziale legge il ramo e i permessi dell’account. GitHub verifica la scrittura effettiva al momento della pubblicazione.
 - Importa un PNG da una riga o da ＋ App. Apri Pubblica una modifica, scegli una voce e controlla anteprima, identificatore e destinazione. Per le nuove icone scegli anche la categoria. Confronta prepara il commit. Pubblica invia un PNG normalizzato al 100% e l’indice, più catalogo e mappa per le aggiunte. Per una nuova app viene condiviso anche il componente di avvio selezionato. Nessun caricamento dell’elenco completo delle app installate.
@@ -104,70 +105,13 @@ Esempio fittizio per “Diario lunare”. Sostituisci nome e componente con quel
 5. Se ci sono più protagoniste, aggiungi anche `R.drawable.ic_diario_lunare` nell'elenco `Arrays.asList` del filtro `cat == 8` in [Gallery.java](app/src/main/java/it/arcana/sakura/chibi/Gallery.java). Mantieni l'ordine delle categorie del catalogo perché i filtri usano indici numerici.
 6. Compila, cerca il nome nella galleria e controlla la trasparenza su entrambi gli sfondi. Ricrea il tema in Theme Park e verifica l'associazione sul telefono. Prima di pubblicare una release incrementa la versione come indicato sotto.
 
-## Prompt multiagente per le prossime icone
+## Prompt multiagente
 
-Allega i PNG originali pertinenti tra quelli qui sotto insieme al logo dell'app da personalizzare. Se il team ha accesso al repository, può aprirli direttamente.
-
-| Rin | Sakura | Saber | Duo | Trio |
-|---|---|---|---|---|
-| ![Camera](app/src/main/res/drawable-nodpi/ic_camera.png) | ![Messaggi](app/src/main/res/drawable-nodpi/ic_messaggi.png) | ![Telefono](app/src/main/res/drawable-nodpi/ic_telefono.png) | ![Firefox](app/src/main/res/drawable-nodpi/ic_firefox.png) | ![Discord](app/src/main/res/drawable-nodpi/ic_discord.png) |
-
-Copia il blocco e sostituisci i campi tra parentesi quadre.
-
-```text
-Progetto Links Icon · Linkswitch19
-App [nome e funzione] | ID [identificatore] | Protagoniste [scelta o automatico]
-Riferimenti [logo dell'app e PNG del pack] | Vincoli [eventuali richieste]
-
-Crea una singola icona originale per ciascuna app nello stile delle reference.
-Coordina agenti distinti e fai verificare i risultati da un revisore indipendente.
-Se non puoi attivare agenti separati, dichiaralo e svolgi i passaggi in sequenza.
-
-1. Coordinatore
-Leggi catalog.json e confronta le icone esistenti. Assegna ogni app a una
-protagonista o a un gruppo di due o tre. Bilancia le presenze nella serie.
-Registra ID, concept, responsabile, revisioni e stato di ogni icona.
-
-2. Direzione artistica
-Confronta ic_camera, ic_messaggi, ic_telefono, ic_firefox e ic_discord.
-Conserva proporzioni chibi giapponesi, volti grandi, guance rosate, occhi
-luminosi, linee bruno scuro modulabili, cel shading a più toni, riflessi
-pittorici e luce dall'alto a sinistra. Mantieni la stessa densità di dettaglio.
-Rin Tohsaka ha occhi turchesi, capelli castano scuro con due code e fiocchi
-neri. Scegli un solo abito: dolcevita rosso con sottile croce bianca oppure
-cappotto cremisi su gilet cammello, camicia bianca e nastro rosso senza croce.
-Sakura Matou ha capelli viola lisci, fiocco laterale rosso, occhi viola,
-camicia bianca, gilet beige e nastro bordeaux.
-Saber ha capelli biondi, chignon intrecciato, ciuffo arcuato, nastro blu,
-occhi verdi e abito blu reale e avorio con finiture oro e argento.
-
-3. Concept e illustrazione
-Proponi due composizioni distinte, scegli la più leggibile a 48 px e disegnala.
-Usa un unico simbolo grande in primo piano e una posa legata alla funzione.
-Per i gruppi accosta i volti e lascia che le mani interagiscano con l'oggetto.
-Mantieni la silhouette e i colori distintivi del logo. Usa solo le tre eroine
-indicate. Evita mascotte casuali, sfondi pieni, cornici, testo aggiuntivo,
-firme sul disegno, effetto plastica 3D e decorazioni ripetute.
-Genera ogni illustrazione separatamente in alta risoluzione su vera trasparenza.
-
-4. Revisione indipendente
-Confronta ogni risultato con almeno due PNG del pack. Verifica occhi, fiocchi,
-vestiti, mani, capelli, leggibilità del simbolo e assenza di artefatti.
-Esamina a 48, 64 e 96 px su fondo rosa chiaro e viola scuro. Se il soggetto
-è tagliato, il logo ambiguo o il tratto incoerente, richiedi una nuova versione
-e controllala di nuovo. Distingui i controlli effettuati da quelli mancanti.
-
-5. Consegna
-Esporta ic_[id_minuscolo].png in RGBA 512 × 512. Centra senza deformare.
-Come nella Max Edition, punta a circa 510 px sul lato lungo del disegno,
-lasciando margini trasparenti e preservando ogni ciocca. Consegna PNG,
-anteprima comparativa e breve esito della revisione. Attendi approvazione
-prima di sostituire i file del progetto o compilare un APK.
-```
+Il modello in app/src/main/assets/prompt.txt viene compilato da ReferenceKit con i nomi delle immagini e istruzioni specifiche per ciascuna. Le tavole in assets/refs vengono distribuite con l’app.
 
 ## Firma e pubblicazione
 
-Per una release usa Generate Signed Bundle / APK in Android Studio. Conserva la chiave e le password fuori dal repository. La firma della versione 1.4 distribuita separatamente non è inclusa. Per aggiornare quella installazione servono la stessa chiave e un versionCode superiore. Per una distribuzione indipendente scegli un applicationId tuo e modifica anche il package del modello in pack/AndroidManifest.xml.
+Per una release usa Generate Signed Bundle / APK in Android Studio. Conserva la chiave e le password fuori dal repository. La firma della versione 1.6 distribuita separatamente non è inclusa. Per aggiornare quella installazione servono la stessa chiave e un versionCode superiore. Per una distribuzione indipendente scegli un applicationId tuo e modifica anche il package del modello in pack/AndroidManifest.xml.
 
 ## Compatibilità e privacy
 

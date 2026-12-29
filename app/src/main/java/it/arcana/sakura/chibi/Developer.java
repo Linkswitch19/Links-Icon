@@ -59,7 +59,7 @@ final class Developer {
   Developer(Studio a){this.a=a;}
   AlertDialog.Builder dialog(String title){return new AlertDialog.Builder(a).setTitle(title).setNegativeButton("Chiudi",null);}
   void menu(){
-    String[] options={"Account e repository","Pubblica una modifica","Genera prompt multiagente","Esporta 5 reference PNG","Crea un fork su GitHub","Disconnetti token","Disattiva modalità sviluppatore","Pubblica release"};
+    String[] options={"Account e repository","Pubblica una modifica","Genera prompt multiagente","Esporta archivio completo · stile e abiti","Crea un fork su GitHub","Disconnetti token","Disattiva modalità sviluppatore","Pubblica release"};
     dialog("Studio sviluppatore").setItems(options,(d,i)->{
       switch(i){
       case 0:connect();break;
@@ -173,21 +173,31 @@ final class Developer {
     EditText app=field(l,"Nome e funzione dell’app");
     Spinner cast=select(l,"Protagoniste","Rin","Saber","Sakura","Rin e Saber","Saber e Sakura","Rin e Sakura","Rin, Saber e Sakura");
     Spinner rin=select(l,"Rin · se presente","Cappotto cremisi e uniforme","Dolcevita rosso con croce bianca");
+    Spinner saber=select(l,"Saber · se presente","Armatura blu e argento","Camicia bianca e gonna blu");
+    Spinner sakura=select(l,"Sakura · se presente","Uniforme scolastica","Cardigan rosa");
     Spinner face=select(l,"Espressione","Coerente con la posa","Felice","Sorpresa","Determinata","Occhiolino");
     EditText pose=field(l,"Posa o idea facoltativa");
-    sheet("Prompt multiagente",l).setPositiveButton("Genera",(d,w)->{
+    AlertDialog formDialog=sheet("Prompt multiagente",l).setPositiveButton("Genera",null).show();
+    formDialog.getButton(-1).setOnClickListener(v->{
       try{
         String title=app.getText().toString().trim();if(title.isEmpty()){a.message("Inserisci il nome dell’app.");return;}
-        String text=new String(Pack.bytes(a.getAssets().open("prompt.txt"),50000),"UTF-8")
-          .replace("[nome e funzione]",title).replace("[identificatore]",title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+","_"))
-          .replace("[scelta o automatico]",cast.getSelectedItem().toString()).replace("[logo dell'app e PNG del pack]","logo e reference allegate")
-          .replace("[eventuali richieste]","Usa solo il gruppo selezionato. Rin, se presente: "+rin.getSelectedItem()+". Espressione: "+face.getSelectedItem()+". "+pose.getText())
-          .replace("Leggi catalog.json","Se disponibile, leggi catalog.json");
-        dialog("Prompt pronto").setMessage(text).setPositiveButton("Copia",(x,y)->{
+        String group=cast.getSelectedItem().toString(),idea=pose.getText().toString();
+        for(String name:new String[]{"Rin","Saber","Sakura"})
+          if(!group.contains(name)&&java.util.regex.Pattern.compile("(?iu)\\b"+name+"\\b").matcher(idea).find()){
+            a.message("La posa cita "+name+". Aggiungila alle protagoniste oppure cambia la posa.");return;
+          }
+        JSONObject spec=new JSONObject().put("title",title).put("cast",group).put("rin",rin.getSelectedItemPosition())
+          .put("saber",saber.getSelectedItemPosition()).put("sakura",sakura.getSelectedItemPosition()).put("face",face.getSelectedItem()).put("pose",idea);
+        String text=a.references(spec).text;
+        formDialog.dismiss();
+        dialog("Prompt e immagini").setMessage(text).setNeutralButton("Esporta ZIP",(x,y)->{
+          a.prefs.edit().putString("kitSpec",spec.toString()).apply();
+          a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE,"Links-Icon-Kit.zip"),75);
+        }).setPositiveButton("Copia",(x,y)->{
           a.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Links Icon",text));
-          a.message("Prompt copiato. Allega il logo e le reference PNG estratte dallo ZIP.");
+          a.message("Prompt copiato. Allega le immagini indicate e il logo.");
         }).show();
       }catch(Exception e){a.message(e.toString());}
-    }).show();
+    });
   }
 }

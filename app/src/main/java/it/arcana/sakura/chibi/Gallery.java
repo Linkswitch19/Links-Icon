@@ -23,7 +23,7 @@ public class Gallery extends Activity {
       java.net.HttpURLConnection c=null;
       try{
         c=(java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/"+project+"/releases?per_page=100").openConnection();
-        c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("User-Agent","Links-Icon");
+        c.setConnectTimeout(10000);c.setReadTimeout(16000);c.setRequestProperty("User-Agent","Links-Icon");
         List<String> versions=Versions.list(new org.json.JSONArray(new String(Pack.bytes(c.getInputStream(),5000000),"UTF-8")));
         if(versions.isEmpty())throw new IOException();
         String[] labels=new String[versions.size()];
@@ -47,7 +47,7 @@ public class Gallery extends Activity {
   void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.4";}
+    catch(Exception e){return "1.6";}
   }
   void updates(boolean manual){
     android.content.SharedPreferences prefs=getSharedPreferences("studio",0);
@@ -76,7 +76,7 @@ public class Gallery extends Activity {
         prefs.edit().putLong(last,System.currentTimeMillis()).apply();
         runOnUiThread(()->{
           if(isFinishing()||isDestroyed())return;
-          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Da "+project+"\nAggiorna Links Icon e riselezionala in Theme Park per applicare le nuove icone.")
+          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Da "+project+"\nDopo l’aggiornamento rigenera il pack personalizzato se lo usi e riapplica il tema.")
             .setPositiveButton("Scarica APK",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+project+"/releases/download/"+tag+"/Links-Icon-"+tag.substring(1)+".apk")))).setNegativeButton("Più tardi",null).show();
           else if(manual)Toast.makeText(this,"App aggiornata",Toast.LENGTH_SHORT).show();
         });
@@ -243,7 +243,7 @@ public class Gallery extends Activity {
         Intent launch=getPackageManager().getLaunchIntentForPackage("com.samsung.android.themedesigner");
         if(launch!=null)startActivity(launch);
         else new AlertDialog.Builder(this).setTitle("Come applicare le icone")
-          .setMessage("Apri Good Lock → Theme Park → Icone. Crea o modifica un tema, scegli Iconpack → Links Icon, salva e applica.")
+          .setMessage("Apri Good Lock → Theme Park → Icone. Crea o modifica un tema, scegli Iconpack → "+(Studio.syncPack(this)?"Links Icon Pack":"Links Icon")+", salva e applica.")
           .setPositiveButton("OK",null).show();
       });
       else action.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Aggiornamenti").setItems(new String[]{"Verifica aggiornamenti","Scegli versione APK"},(d,choice)->{if(choice==0)updates(true);else history();}).show());
@@ -469,4 +469,5 @@ public class Gallery extends Activity {
     }
     Toast.makeText(this, "PNG salvato", 0).show();
   }
+  protected void onResume(){super.onResume();Studio.syncPack(this);}
 }

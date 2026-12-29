@@ -1,48 +1,15 @@
-Progetto Links Icon · Linkswitch19
-App [nome e funzione] | ID [identificatore] | Protagoniste [scelta o automatico]
-Riferimenti [logo dell'app e PNG del pack] | Vincoli [eventuali richieste]
+Links Icon · Linkswitch19
+Crea una sola icona Android per [app].
+Disegna esattamente [cast]. [clothes]
+Espressione — [face]. Scena — [pose]
 
-Crea una singola icona originale per ciascuna app nello stile delle reference.
-Coordina agenti distinti e fai verificare i risultati da un revisore indipendente.
-Se non puoi attivare agenti separati, dichiaralo e svolgi i passaggi in sequenza.
+Usa 00_Catalogo.png come riferimento principale per lo stile di tutta la serie. Osserva la varietà delle pose di Rin, Saber e Sakura. Disegna solo le protagoniste selezionate. Ignora la griglia e il colore del fondo. Non riprodurre la tavola.
+Prima di disegnare osserva le immagini allegate in questo ordine.
+[guide]
+Le icone STILE definiscono il risultato finale. Se mancano chiedile prima di disegnare. Le tavole ABITO servono solo per taglio, colori, capelli e accessori. Ignora proporzioni adulte, sfondi, scritte, pose e personaggi extra. Il logo dell’app serve solo per il simbolo. Se la scena contraddice il gruppo, conserva il gruppo selezionato e adatta il gesto.
 
-1. Coordinatore
-Leggi catalog.json e confronta le icone esistenti. Assegna ogni app a una
-protagonista o a un gruppo di due o tre. Bilancia le presenze nella serie.
-Registra ID, concept, responsabile, revisioni e stato di ogni icona.
+Componi una miniatura chibi 2D a figura intera come una nuova icona della stessa serie. Il simbolo dell’app si deve leggere per primo. Integralo fisicamente in un solo oggetto grande in primo piano, largo circa metà icona, con bordo oro caldo lavorato e piccoli riflessi crema. Fai interagire le protagoniste con l’oggetto in modo plausibile. Varia altezza, sguardo e gesto. Mantieni i corpi visibili, con appoggi credibili e sovrapposizioni chiare. Evita primi piani di sole teste, pose gemelle e loghi in fila. Non copiare l’oggetto delle icone campione.
 
-2. Direzione artistica
-Confronta ic_camera, ic_messaggi, ic_telefono, ic_firefox e ic_discord.
-Conserva proporzioni chibi giapponesi, volti grandi, guance rosate, occhi
-luminosi, linee bruno scuro modulabili, cel shading a più toni, riflessi
-pittorici e luce dall'alto a sinistra. Mantieni la stessa densità di dettaglio.
-Rin Tohsaka ha occhi turchesi, capelli castano scuro con due code e fiocchi
-neri. Scegli un solo abito: dolcevita rosso con sottile croce bianca oppure
-cappotto cremisi su gilet cammello, camicia bianca e nastro rosso senza croce.
-Sakura Matou ha capelli viola lisci, fiocco laterale rosso, occhi viola,
-camicia bianca, gilet beige e nastro bordeaux.
-Saber ha capelli biondi, chignon intrecciato, ciuffo arcuato, nastro blu,
-occhi verdi e abito blu reale e avorio con finiture oro e argento.
+Riprendi dalle PNG la linea sottile bruno-prugna, le ciocche fini, le ombre morbide a strati, gli occhi luminosi e le guance rosate. Piccoli fiori rosa a cinque petali alla base e poche scintille dorate. Evita plastica lucida, contorni neri spessi, effetto 3D e cornice esterna. Sagoma compatta, margine trasparente circa 4% per lato. Niente testo, firma, sfondo o scacchiera.
 
-3. Concept e illustrazione
-Proponi due composizioni distinte, scegli la più leggibile a 48 px e disegnala.
-Usa un unico simbolo grande in primo piano e una posa legata alla funzione.
-Per i gruppi accosta i volti e lascia che le mani interagiscano con l'oggetto.
-Mantieni la silhouette e i colori distintivi del logo. Usa solo le tre eroine
-indicate. Evita mascotte casuali, sfondi pieni, cornici, testo aggiuntivo,
-firme sul disegno, effetto plastica 3D e decorazioni ripetute.
-Genera ogni illustrazione separatamente in alta risoluzione su vera trasparenza.
-
-4. Revisione indipendente
-Confronta ogni risultato con almeno due PNG del pack. Verifica occhi, fiocchi,
-vestiti, mani, capelli, leggibilità del simbolo e assenza di artefatti.
-Esamina a 48, 64 e 96 px su fondo rosa chiaro e viola scuro. Se il soggetto
-è tagliato, il logo ambiguo o il tratto incoerente, richiedi una nuova versione
-e controllala di nuovo. Distingui i controlli effettuati da quelli mancanti.
-
-5. Consegna
-Esporta ic_[id_minuscolo].png in RGBA 512 × 512. Centra senza deformare.
-Come nella Max Edition, punta a circa 510 px sul lato lungo del disegno,
-lasciando margini trasparenti e preservando ogni ciocca. Consegna PNG,
-anteprima comparativa e breve esito della revisione. Attendi approvazione
-prima di sostituire i file del progetto o compilare un APK.
+Se disponibili usa agenti separati per composizione e revisione indipendente, altrimenti controlla in sequenza. Confronta a 64 px con la prima PNG per peso del simbolo, scala dei visi e silhouette. A piena dimensione controlla collo, spalle, mani, piedi, abiti, prospettiva e oggetti duplicati. Correggi prima di consegnare. Restituisci solo un PNG quadrato 1024 × 1024 con trasparenza reale.
