@@ -17,6 +17,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/folder_widget"/>
         </receiver>
         <activity android:name="it.arcana.sakura.chibi.Studio" android:windowSoftInputMode="adjustResize" android:exported="false" android:configChanges="screenSize|smallestScreenSize|orientation|screenLayout"/>
+        <receiver android:name="it.arcana.sakura.chibi.ApkCleanup" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
         <provider android:name="it.arcana.sakura.chibi.Share" android:authorities="${applicationId}.export" android:exported="false" android:grantUriPermissions="true"/>
         <activity android:name="it.arcana.sakura.chibi.Gallery" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="screenSize|smallestScreenSize|orientation|screenLayout">
             <intent-filter>

@@ -13,6 +13,48 @@ import java.io.*;
 import java.util.*;
 
 public class Gallery extends Activity {
+  static final java.util.concurrent.atomic.AtomicBoolean fetching=new java.util.concurrent.atomic.AtomicBoolean();
+  boolean readyApk,active;
+  protected void onPause(){active=false;super.onPause();}
+  void downloadApp(String project,String v){
+    if(!fetching.compareAndSet(false,true))return;
+    ProgressDialog progress=new ProgressDialog(this);
+    progress.setMessage("Download di Links Icon "+v+"…");progress.setCancelable(false);progress.show();
+    new Thread(()->{
+      File tmp=new File(getCacheDir(),"Links-App.part.apk");
+      String error=null;
+      try{
+        ApkDownload.get("https://github.com/"+project+"/releases/download/v"+v+"/Links-Icon-"+v+".apk",tmp);
+        android.content.pm.PackageManager pm=getPackageManager();
+        android.content.pm.PackageInfo apk=pm.getPackageArchiveInfo(tmp.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
+        android.content.pm.PackageInfo self=pm.getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
+        if(apk==null||!getPackageName().equals(apk.packageName)||!v.equals(apk.versionName)
+           ||apk.signatures==null||apk.signatures.length==0||!Arrays.equals(apk.signatures,self.signatures))
+          throw new IOException("Identità, versione o firma APK non valida");
+        getSharedPreferences("studio",0).edit().remove("Links-App.apk").commit();
+        if(!tmp.renameTo(new File(getCacheDir(),"Links-App.apk")))throw new IOException("Salvataggio fallito");
+      }catch(Exception e){error=e instanceof IOException?e.getMessage():"Verifica APK fallita";if(error==null)error="Download fallito";}
+      finally{tmp.delete();fetching.set(false);}
+      String failure=error;
+      runOnUiThread(()->{
+        if(isDestroyed()||isFinishing())return;
+        progress.dismiss();
+        if(failure!=null){Toast.makeText(this,failure,Toast.LENGTH_LONG).show();return;}
+        readyApk=true;if(active)installApp();
+      });
+    }).start();
+  }
+  void installApp(){
+    readyApk=false;
+    try{
+      if(!getPackageManager().canRequestPackageInstalls()){
+        startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+getPackageName())),81);return;
+      }
+      long now=Studio.updated(this,getPackageName());
+      getSharedPreferences("studio",0).edit().putLong("pendingAll",now).putLong("Links-App.apk",now).commit();
+      startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://"+getPackageName()+".export/Links-App.apk"),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }catch(RuntimeException e){Toast.makeText(this,"Installazione non disponibile",Toast.LENGTH_LONG).show();}
+  }
   void history(){
     SharedPreferences p=getSharedPreferences("studio",0);
     String repo=p.getBoolean("developer",false)?p.getString("repo",null):null;
@@ -36,7 +78,7 @@ public class Gallery extends Activity {
           new AlertDialog.Builder(this).setTitle("Versioni APK · "+version()+" installata").setItems(labels,(d,i)->{
             String v=versions.get(i);
             new AlertDialog.Builder(this).setTitle("Links Icon "+v).setMessage(project+(Versions.compare(v,version())<0?"\nAndroid normalmente blocca il ritorno a versioni precedenti. Disinstallare l’app cancella i dati locali e la chiave del pack personalizzato.":"\nConferma l’installazione dopo il download."))
-              .setPositiveButton("Scarica APK",(x,y)->openRelease(web+"/download/v"+v+"/Links-Icon-"+v+".apk"))
+              .setPositiveButton("Scarica APK",(x,y)->downloadApp(project,v))
               .setNeutralButton("Note",(x,y)->openRelease(web+"/tag/v"+v)).setNegativeButton("Annulla",null).show();
           }).setNeutralButton("Archivio completo",(d,w)->openRelease(web)).setNegativeButton("Chiudi",null).show();
         });
@@ -47,7 +89,28 @@ public class Gallery extends Activity {
   void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.11";}
+    catch(Exception e){return "1.15";}
+  }
+  void checkIcons(boolean manual,boolean releaseFailed){
+    android.content.SharedPreferences pref=getSharedPreferences("studio",0);
+    if(pref.getBoolean("offlineOnly",false)){
+      if(manual)runOnUiThread(()->Toast.makeText(this,releaseFailed?"Verifica APK fallita · icone offline":"App aggiornata · icone offline",Toast.LENGTH_LONG).show());
+      return;
+    }
+    try{
+      String repo=pref.getString("repo","Linkswitch19/Links-Icon/main");
+      byte[] remote=Studio.fetch("https://raw.githubusercontent.com/"+repo+"/app/src/main/assets/index.json",2000000);
+      String current=Studio.packTime(this)>0?pref.getString("installedIndex",""):Studio.hash(Pack.bytes(getAssets().open("index.json"),2000000));
+      boolean changed=!Studio.hash(remote).equals(current);
+      runOnUiThread(()->{
+        if(isFinishing()||isDestroyed()||attempted&&!manual||!hasWindowFocus()&&!manual)return;
+        if(changed){
+          if(manual)updatePack();
+          else new AlertDialog.Builder(this).setTitle("Aggiornamento icone").setMessage("Sincronizzare il catalogo e preparare il pack per Theme Park?")
+            .setPositiveButton("Aggiorna",(d,w)->updatePack()).setNegativeButton("Più tardi",null).show();
+        }else if(manual)Toast.makeText(this,releaseFailed?"Icone aggiornate · verifica APK fallita":"App e icone aggiornate",Toast.LENGTH_LONG).show();
+      });
+    }catch(Exception e){if(manual)runOnUiThread(()->Toast.makeText(this,releaseFailed?"Impossibile verificare app e icone":"App aggiornata · catalogo non raggiungibile",Toast.LENGTH_LONG).show());}
   }
   void updates(boolean manual){
     android.content.SharedPreferences prefs=getSharedPreferences("studio",0);
@@ -74,13 +137,14 @@ public class Gallery extends Activity {
         for(int i=0;i<3&&cmp==0;i++)cmp=Integer.compare(Integer.parseInt(next[i]),Integer.parseInt(now[i]));
         boolean newer=cmp>0;
         prefs.edit().putLong(last,System.currentTimeMillis()).apply();
+        if(!newer){checkIcons(manual,false);return;}
         runOnUiThread(()->{
           if(isFinishing()||isDestroyed())return;
-          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Da "+project+"\nDopo l’aggiornamento rigenera il pack personalizzato se lo usi e riapplica il tema.")
-            .setPositiveButton("Scarica APK",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+project+"/releases/download/"+tag+"/Links-Icon-"+tag.substring(1)+".apk")))).setNegativeButton("Più tardi",null).show();
+          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Da "+project+"\nDopo l’installazione premi Apri. Links Icon prepara automaticamente il pack personalizzato, se presente.")
+            .setPositiveButton("Scarica APK",(d,w)->downloadApp(project,tag.substring(1))).setNegativeButton("Più tardi",null).show();
           else if(manual)Toast.makeText(this,"App aggiornata",Toast.LENGTH_SHORT).show();
         });
-      }catch(Exception e){if(manual)runOnUiThread(()->Toast.makeText(this,"Release APK assente o non raggiungibile",Toast.LENGTH_LONG).show());}
+      }catch(Exception e){checkIcons(manual,true);}
       finally{if(c!=null)c.disconnect();}
     }).start();
   }
@@ -254,7 +318,8 @@ public class Gallery extends Activity {
       else action.setOnClickListener(v->{
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(18),dp(8),dp(18),dp(6));
         AlertDialog menu=new AlertDialog.Builder(this).setTitle("Aggiornamenti").setView(l).setNegativeButton("Chiudi",null).create();
-        Ui.menuItem(l,R.drawable.ic_links_icon,"Cerca aggiornamenti","Versione installata · "+version(),()->{menu.dismiss();updates(true);});
+        Ui.menuItem(l,R.drawable.ic_links_icon,"Aggiorna tutto","App e icone · "+version(),()->{menu.dismiss();updates(true);});
+        if(Studio.packTime(this)>0)Ui.menuItem(l,R.drawable.ic_links_icon,"Aggiorna il pack","Sincronizza e prepara le icone per Theme Park",()->{menu.dismiss();updatePack();});
         Ui.menuItem(l,R.drawable.ic_archivio,"Scegli versione APK","Sfoglia le release disponibili",()->{menu.dismiss();history();});
         menu.show();
       });
@@ -333,7 +398,7 @@ public class Gallery extends Activity {
     int[] taps={0};
     version.setOnClickListener(v->{if(getSharedPreferences("studio",0).getBoolean("developer",false)||++taps[0]==7){taps[0]=0;getSharedPreferences("studio",0).edit().putBoolean("developer",true).apply();Toast.makeText(this,"Modalità sviluppatore attiva",Toast.LENGTH_SHORT).show();startActivity(new Intent(this,Studio.class));}});
     panel.addView(version,-1,dp(48));
-    Button check=new Button(this);check.setText("Verifica aggiornamenti");check.setOnClickListener(v->updates(true));panel.addView(check,-1,dp(50));
+    Button check=new Button(this);check.setText("Aggiorna tutto");check.setOnClickListener(v->updates(true));panel.addView(check,-1,dp(50));
     panel.addView(text("Linkswitch19 · 2026", 18, pink), -1, dp(42));
     TextView link = text(profile, 14, white);
     link.setTextIsSelectable(true);
@@ -469,6 +534,7 @@ public class Gallery extends Activity {
 
   protected void onActivityResult(int r, int c, Intent d) {
     super.onActivityResult(r, c, d);
+    if(r==81){readyApk=getPackageManager().canRequestPackageInstalls();if(!readyApk)new File(getCacheDir(),"Links-App.apk").delete();return;}
     if (r != 7 || c != RESULT_OK || d == null) return;
     try (InputStream in = getResources().openRawResource(Data.ids[pending]);
         OutputStream out = getContentResolver().openOutputStream(d.getData())) {
@@ -486,5 +552,24 @@ public class Gallery extends Activity {
     studioShortcut.setVisibility(enabled&&width>=355?View.VISIBLE:View.GONE);
   }
   public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);shortcut(c.screenWidthDp);}
-  protected void onResume(){super.onResume();Studio.syncPack(this);shortcut(getResources().getConfiguration().screenWidthDp);}
+  boolean getPackageInfoUpdated(){
+    try{android.content.pm.PackageInfo p=getPackageManager().getPackageInfo(getPackageName(),0);
+      long previous=getSharedPreferences("studio",0).getLong("pendingAll",0);return previous>0&&p.lastUpdateTime>previous;}
+    catch(Exception e){return false;}
+  }
+  boolean attempted;
+  void updatePack(){
+    getSharedPreferences("studio",0).edit().remove("pendingAll").apply();
+    attempted=true;
+    startActivity(new Intent(this,Studio.class).putExtra("refreshPack",true));
+  }
+  protected void onResume(){
+    super.onResume();active=true;
+    ApkCleanup.clean(this);
+    if(readyApk){installApp();return;}
+    boolean custom=Studio.syncPack(this);
+    shortcut(getResources().getConfiguration().screenWidthDp);
+    if(!attempted&&custom&&PackUpdate.needed(Studio.updated(this,getPackageName()),Studio.packTime(this)))updatePack();
+    else if(!custom&&getPackageInfoUpdated()){getSharedPreferences("studio",0).edit().remove("pendingAll").apply();new Thread(()->checkIcons(true,false)).start();}
+  }
 }

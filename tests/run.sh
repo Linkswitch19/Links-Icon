@@ -23,3 +23,9 @@ done
 java com.sun.tools.javac.Main -cp "$t:build/sign.jar" -d "$t" app/src/main/java/it/arcana/sakura/chibi/ReferenceKit.java tests/ReferenceKitTest.java
 java -cp "$t:build/sign.jar" it.arcana.sakura.chibi.ReferenceKitTest
 echo OK
+java com.sun.tools.javac.Main -d "$t" app/src/main/java/it/arcana/sakura/chibi/PackUpdate.java tests/PackUpdateTest.java
+java -cp "$t" it.arcana.sakura.chibi.PackUpdateTest
+java com.sun.tools.javac.Main -d "$t" app/src/main/java/it/arcana/sakura/chibi/ApkDownload.java tests/ApkDownloadTest.java
+java -cp "$t" it.arcana.sakura.chibi.ApkDownloadTest
+java com.sun.tools.javac.Main -d "$t" app/src/main/java/it/arcana/sakura/chibi/Luna.java tests/LunaTest.java
+java -cp "$t" it.arcana.sakura.chibi.LunaTest

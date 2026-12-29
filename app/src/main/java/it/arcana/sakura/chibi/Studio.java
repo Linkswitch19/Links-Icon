@@ -46,7 +46,46 @@ public class Studio extends Activity {
   EditText search;
   String pending;
   Developer dev;
-  boolean busy;
+  boolean busy,foreground,readyToInstall;
+  long installing=-1;
+  static long updated(Context c,String pkg){
+    try{return c.getPackageManager().getPackageInfo(pkg,0).lastUpdateTime;}
+    catch(PackageManager.NameNotFoundException e){return 0;}
+  }
+  static long packTime(Context c){return updated(c,"it.linkswitch19.linksicon.pack");}
+  void updatePack(){
+    work(()->{
+      String repo=prefs.getString("repo","Linkswitch19/Links-Icon/main");
+      if(!prefs.getBoolean("offlineOnly",false))download(repo);
+      load();
+      FolderWidget.refresh(this);
+      build();
+    },this::install);
+    info.setText("Aggiornamento delle icone…");
+  }
+  void installed(){
+    prefs.edit().putString("installedIndex",prefs.getString("builtIndex","")).apply();
+    ApkCleanup.clean(this);
+    syncPack(this);
+    new AlertDialog.Builder(this).setTitle("Pack aggiornato")
+      .setMessage("Se vedi ancora le vecchie icone, riseleziona Links Icon Pack e riapplica il tema in Theme Park.")
+      .setPositiveButton("Apri Theme Park",(d,w)->{
+        Intent launch=getPackageManager().getLaunchIntentForPackage("com.samsung.android.themedesigner");
+        if(launch!=null)startActivity(launch);else message("Apri Good Lock → Theme Park → Icone.");
+      }).setNegativeButton("Fine",(d,w)->finish()).show();
+  }
+  void checkInstall(long before,int retries){
+    if(!foreground||isFinishing()||isDestroyed()||installing!=before)return;
+    if(PackUpdate.completed(before,packTime(this))){
+      installing=-1;installed();
+    }else if(retries>0)info.postDelayed(()->checkInstall(before,retries-1),500);
+    else{
+      installing=-1;
+      new AlertDialog.Builder(this).setTitle("Installazione non confermata")
+        .setMessage("Il pacchetto è pronto. Puoi riaprire la conferma di Android senza rigenerarlo.")
+        .setPositiveButton("Riprova",(d,w)->install()).setNegativeButton("Più tardi",null).show();
+    }
+  }
   int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
   Button button(LinearLayout parent,String name,Runnable action){
     Button b=new Button(this);b.setText(name);b.setAllCaps(false);
@@ -97,9 +136,25 @@ public class Studio extends Activity {
       public void afterTextChanged(android.text.Editable e){if(!busy)refresh();}
     });
     try{load();refresh();}catch(Exception e){message(e.toString());}
+    if(b!=null)installing=b.getLong("installing",-1);
+    if(getIntent().getBooleanExtra("refreshPack",false)){
+      if(installing<0&&(b==null||b.getBoolean("rebuild",false)))updatePack();
+      return;
+    }
     String repo=prefs.getString("repo",null);if(repo!=null&&System.currentTimeMillis()-prefs.getLong("last",0)>86400000L)work(()->download(repo),()->{});
   }
   String local()throws Exception{return new String(Pack.bytes(getAssets().open("index.json"),2000000),"UTF-8");}
+  Set<String> lunaLaunchers(){
+    Set<String> result=new LinkedHashSet<>();
+    PackageManager pm=getPackageManager();
+    Intent intent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+    for(ResolveInfo app:pm.queryIntentActivities(intent,0)){
+      String pkg=app.activityInfo.packageName;
+      if(pkg.startsWith("org.chromium.webapk.")&&Luna.matches(pkg,String.valueOf(app.loadLabel(pm))))
+        result.add(pkg+"/"+app.activityInfo.name);
+    }
+    return result;
+  }
   void load()throws Exception{
     rows.clear();
     for(String json:new String[]{prefs.getString("catalog",local()),prefs.getString("extra","[]")}){
@@ -185,6 +240,8 @@ public class Studio extends Activity {
         String key=a.optString(k);mapped.put(key,row.optString("id"));known.add(key.split("/",2)[0]);
       }
     }
+    if(rows.containsKey(Luna.ID))
+      for(String key:lunaLaunchers())mapped.putIfAbsent(key,Luna.ID);
     for(ResolveInfo app:apps){
       String name=app.activityInfo.packageName;
       labels.add(app.loadLabel(pm).toString());packages.add(name);launched.add(name);
@@ -286,7 +343,7 @@ public class Studio extends Activity {
       if(dev!=null)dev.review(id);
     }catch(Exception e){message(e.toString());}
   }
-  String hash(byte[] b)throws Exception{
+  static String hash(byte[] b)throws Exception{
     StringBuilder s=new StringBuilder();for(byte v:MessageDigest.getInstance("SHA-256").digest(b))s.append(String.format(Locale.ROOT,"%02x",v&255));return s.toString();
   }
   void save(String h,byte[] b)throws Exception{
@@ -326,7 +383,10 @@ public class Studio extends Activity {
       runOnUiThread(()->{
         if(isDestroyed()||isFinishing())return;
         busy=false;list.setVisibility(View.VISIBLE);
-        try{load();refresh();if(error!=null)message(error);else done.run();}catch(Exception e){message(e.toString());}
+        try{load();refresh();if(error!=null&&getIntent().getBooleanExtra("refreshPack",false)){
+          new AlertDialog.Builder(this).setTitle("Aggiornamento interrotto").setMessage(error+"\nIl pack installato è rimasto invariato.")
+            .setPositiveButton("Riprova",(d,w)->updatePack()).setNegativeButton("Chiudi",null).show();
+        }else if(error!=null)message(error);else done.run();}catch(Exception e){message(e.toString());}
       });
     });
   }
@@ -337,6 +397,8 @@ public class Studio extends Activity {
       for(int i=0;i<a.length();i++)map.put(a.getString(i),selection.size());
       selection.add(id);
     }
+    int lunaIndex=selection.indexOf(Luna.ID);
+    if(lunaIndex>=0)for(String key:lunaLaunchers())map.putIfAbsent(key,lunaIndex);
     ArrayList<String> resourceNames=new ArrayList<>();
     for(String id:selection){
       String label=java.text.Normalizer.normalize(rows.get(id).optString("name"),java.text.Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("\\p{M}","").replaceAll("[^a-z0-9]+","_");
@@ -359,20 +421,28 @@ public class Studio extends Activity {
         return png(selection.get(i));
       },resourceNames,map,(PrivateKey)store.getKey(alias,null),(X509Certificate)store.getCertificate(alias));
       if(getPackageManager().getPackageArchiveInfo(signed.getAbsolutePath(),0)==null)throw new IOException("Pacchetto illeggibile");
+      prefs.edit().remove("Links-Pack.apk").commit();
       if(!signed.renameTo(new File(getCacheDir(),"Links-Pack.apk")))throw new IOException("Errore di esportazione");
+      prefs.edit().putString("builtIndex",hash(prefs.getString("catalog",local()).getBytes("UTF-8"))).apply();
     }finally{tmp.delete();signed.delete();}
   }
   void install(){
+    if(!foreground){readyToInstall=true;return;}
+    readyToInstall=false;
     if(!getPackageManager().canRequestPackageInstalls()){
       new AlertDialog.Builder(this).setTitle("Pacchetto pronto").setMessage("Consenti a Links Icon di installare il pacchetto creato sul telefono. Poi torna qui per confermare.")
         .setNegativeButton("Annulla",null).setPositiveButton("Impostazioni",(d,w)->startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())),55)).show();
       return;
     }
-    startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://"+getPackageName()+".export/Links-Pack.apk"),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    installing=packTime(this);
+    prefs.edit().putLong("Links-Pack.apk",installing).commit();
+    try{
+      startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://"+getPackageName()+".export/Links-Pack.apk"),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }catch(ActivityNotFoundException|SecurityException ex){installing=-1;message("Android non ha aperto il programma di installazione.");return;}
     info.setText("Theme Park → Iconpack → Links Icon Pack");
   }
-  byte[] fetch(String url,int max)throws Exception{
-    HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(20000);
+  static byte[] fetch(String url,int max)throws Exception{
+    HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setInstanceFollowRedirects(false);c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache");c.setConnectTimeout(12000);c.setReadTimeout(20000);
     try{if(c.getResponseCode()!=200)throw new IOException("GitHub HTTP "+c.getResponseCode()+" · controlla repository e ramo");return Pack.bytes(c.getInputStream(),max);}finally{c.disconnect();}
   }
   void download(String repo)throws Exception{
@@ -395,7 +465,7 @@ public class Studio extends Activity {
       valid(b);save(sha,b);
     }
     if(dev!=null&&!repo.equals(prefs.getString("repo","")))dev.forget();
-    prefs.edit().putString("catalog",json).putString("repo",repo).putLong("last",System.currentTimeMillis()).apply();
+    prefs.edit().putBoolean("offlineOnly",false).putString("catalog",json).putString("repo",repo).putLong("last",System.currentTimeMillis()).apply();
     FolderWidget.refresh(this);
   }
   void sync(){sync(()->message("Catalogo sincronizzato. Genera il pacchetto per applicarlo."));}
@@ -403,7 +473,7 @@ public class Studio extends Activity {
     EditText input=new EditText(this);input.setSingleLine();input.setText(prefs.getString("repo","Linkswitch19/Links-Icon/main"));
     new AlertDialog.Builder(this).setTitle("Catalogo GitHub").setMessage("Repository pubblico · autore/progetto/ramo. Dopo il primo collegamento controllo gli aggiornamenti all’apertura di questa sezione ogni 24 ore. I PNG personali restano sul telefono.")
       .setView(input).setPositiveButton("Sincronizza",(d,w)->{String repo=input.getText().toString().trim();work(()->download(repo),done);})
-      .setNeutralButton("Solo offline",(d,w)->{if(dev!=null)dev.forget();prefs.edit().remove("repo").remove("catalog").apply();recreate();}).setNegativeButton("Chiudi",null).show();
+      .setNeutralButton("Solo offline",(d,w)->{if(dev!=null)dev.forget();prefs.edit().putBoolean("offlineOnly",true).remove("repo").remove("catalog").apply();recreate();}).setNegativeButton("Chiudi",null).show();
   }
 
   ReferenceKit references(org.json.JSONObject o)throws Exception{
@@ -430,7 +500,16 @@ public class Studio extends Activity {
     try{if(!page.compress(Bitmap.CompressFormat.PNG,100,z))throw new IOException("Esportazione catalogo");}
     finally{page.recycle();z.closeEntry();}
   }
-  protected void onResume(){super.onResume();syncPack(this);}
+  protected void onSaveInstanceState(Bundle b){
+    b.putLong("installing",installing);b.putBoolean("rebuild",busy||readyToInstall);
+    super.onSaveInstanceState(b);
+  }
+  protected void onPause(){foreground=false;super.onPause();}
+  protected void onResume(){
+    super.onResume();foreground=true;syncPack(this);
+    if(readyToInstall)install();
+    else if(installing>=0)checkInstall(installing,6);
+  }
   static boolean syncPack(Activity a){
     PackageManager pm=a.getPackageManager();
     boolean custom;
