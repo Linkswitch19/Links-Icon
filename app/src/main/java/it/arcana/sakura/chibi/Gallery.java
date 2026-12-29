@@ -13,6 +13,45 @@ import java.io.*;
 import java.util.*;
 
 public class Gallery extends Activity {
+  String version(){
+    try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+    catch(Exception e){return "1.2";}
+  }
+  void updates(boolean manual){
+    android.content.SharedPreferences prefs=getSharedPreferences("studio",0);
+    String repo=prefs.getString("repo",null);
+    if(repo==null&&!manual)return;
+    if(repo==null)repo="Linkswitch19/Links-Icon/main";
+    final String project=repo.substring(0,repo.lastIndexOf('/'));
+    String last="release_"+project;
+    if(!manual&&System.currentTimeMillis()-prefs.getLong(last,0)<86400000L)return;
+    new Thread(()->{
+      java.net.HttpURLConnection c=null;
+      try{
+        c=(java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/"+project+"/releases/latest").openConnection();
+        c.setConnectTimeout(10000);c.setReadTimeout(10000);c.setRequestProperty("User-Agent","Links-Icon");
+        if(c.getResponseCode()!=200)throw new IOException();
+        org.json.JSONObject obj=new org.json.JSONObject(new String(Pack.bytes(c.getInputStream(),1000000),"UTF-8"));
+        String tag=obj.getString("tag_name");
+        if(!tag.matches("v[0-9]+[.][0-9]+([.][0-9]+)?"))throw new IOException();
+        org.json.JSONArray assets=obj.getJSONArray("assets");boolean apk=false;
+        for(int i=0;i<assets.length();i++)if(assets.getJSONObject(i).getString("name").equals("Links-Icon-"+tag.substring(1)+".apk"))apk=true;
+        if(!apk)throw new IOException();
+        String[] now=(version()+".0").split("[.]"),next=(tag.substring(1)+".0").split("[.]");
+        int cmp=0;
+        for(int i=0;i<3&&cmp==0;i++)cmp=Integer.compare(Integer.parseInt(next[i]),Integer.parseInt(now[i]));
+        boolean newer=cmp>0;
+        prefs.edit().putLong(last,System.currentTimeMillis()).apply();
+        runOnUiThread(()->{
+          if(isFinishing()||isDestroyed())return;
+          if(newer)new AlertDialog.Builder(this).setTitle("Disponibile Links Icon "+tag).setMessage("Repository · "+project+"\nVerifica la provenienza prima di installare.")
+            .setPositiveButton("Vedi release",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+project+"/releases/tag/"+tag)))).setNegativeButton("Più tardi",null).show();
+          else if(manual)Toast.makeText(this,"App aggiornata",Toast.LENGTH_SHORT).show();
+        });
+      }catch(Exception e){if(manual)runOnUiThread(()->Toast.makeText(this,"Release APK assente o non raggiungibile",Toast.LENGTH_LONG).show());}
+      finally{if(c!=null)c.disconnect();}
+    }).start();
+  }
   int pink = 0xffffbad5, white = 0xfffff3ee, bg = 0xff1d1525, card = 0xff322438;
   int cat = 0, pending;
   String[] labels = {
@@ -127,6 +166,7 @@ public class Gallery extends Activity {
 
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    if(state==null)updates(false);
     if (state != null) {
       pending = state.getInt("pending");
       cat = state.getInt("cat");
@@ -226,6 +266,11 @@ public class Gallery extends Activity {
     TextView name = text("Links Icon", 24, white);
     name.setTypeface(Typeface.SERIF, Typeface.BOLD);
     panel.addView(name);
+    TextView version=text("Versione "+version(),16,pink);
+    int[] taps={0};
+    version.setOnClickListener(v->{if(++taps[0]==7){taps[0]=0;getSharedPreferences("studio",0).edit().putBoolean("developer",true).apply();Toast.makeText(this,"Modalità sviluppatore attiva",Toast.LENGTH_SHORT).show();startActivity(new Intent(this,Studio.class));}});
+    panel.addView(version,-1,dp(48));
+    Button check=new Button(this);check.setText("Verifica aggiornamenti");check.setOnClickListener(v->updates(true));panel.addView(check);
     panel.addView(text("Linkswitch19 · 2026", 18, pink), -1, dp(42));
     TextView link = text(profile, 14, white);
     link.setTextIsSelectable(true);

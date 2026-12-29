@@ -13,7 +13,9 @@ out="$(mktemp -d "$PWD/build/sdk.XXXXXX")"
 mkdir -p "$out/classes"
 aapt2 compile --no-crunch --dir "$src/res" -o "$out/resources.zip"
 sed 's/[$]{applicationId}/it.linkswitch19.linksicon/g;s/<manifest /<manifest package="it.arcana.sakura.chibi" /' "$src/AndroidManifest.xml" > "$out/AndroidManifest.xml"
-aapt2 link -I "$jar" --rename-manifest-package it.linkswitch19.linksicon --manifest "$out/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 --version-code 303 --version-name 1.0.2 --java "$out/src" -A "$src/assets" -o "$out/base.apk" "$out/resources.zip"
+code=$(awk '$1=="versionCode"{print $2}' app/build.gradle)
+version=$(awk '$1=="versionName"{print $2}' app/build.gradle | tr -d '"')
+aapt2 link -I "$jar" --rename-manifest-package it.linkswitch19.linksicon --manifest "$out/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 --version-code "$code" --version-name "$version" --java "$out/src" -A "$src/assets" -o "$out/base.apk" "$out/resources.zip"
 java com.sun.tools.javac.Main -cp build/sign.jar -source 8 -target 8 -bootclasspath "$jar:$sdk/build-tools/35.0.0/core-lambda-stubs.jar" -encoding UTF-8 -d "$out/classes" "$src"/java/it/arcana/sakura/chibi/*.java "$out"/src/it/arcana/sakura/chibi/R.java
 d8 build/sign.jar --min-api 26 --lib "$jar" --output "$out" "$out"/classes/it/arcana/sakura/chibi/*.class
 (cd "$out" && zip -q -0 base.apk classes.dex)

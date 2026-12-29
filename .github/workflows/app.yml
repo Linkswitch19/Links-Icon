@@ -1,0 +1,65 @@
+name: Pubblica APK Links Icon
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/build.gradle']
+permissions:
+  contents: write
+concurrency:
+  group: links-app
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: check
+        run: |
+          version=$(awk '$1=="versionName"{print $2}' app/build.gradle | tr -d '"')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if ! git rev-parse -q --verify "refs/tags/v$version"; then echo "build=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.build == 'yes'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compila e verifica
+        if: steps.check.outputs.build == 'yes'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          python3 tools/generate.py
+          bash tools/build-sdk.sh
+          bash tests/run.sh
+          curl -fsSL https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o build/json.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  build/json.jar" | sha256sum -c -
+          javac -cp build/json.jar -d build app/src/main/java/it/arcana/sakura/chibi/Publisher.java tests/PublisherTest.java
+          java -cp build:build/json.jar it.arcana.sakura.chibi.PublisherTest
+      - name: Firma e verifica
+        if: steps.check.outputs.build == 'yes'
+        env:
+          STORE: ${{ secrets.LINKS_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.LINKS_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$STORE" && test -n "$STORE_PASS" || { echo "Configura i due Secrets di firma"; exit 1; }
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$STORE" | base64 -d > "$key"
+          out="Links-Icon-$VERSION.apk"
+          apksigner sign --ks "$key" --ks-pass env:STORE_PASS --out "$out" build/arcana-unsigned.apk
+          apksigner verify --verbose --print-certs "$out"
+          zipalign -c 4 "$out"
+          sha256sum "$out" > "$out.sha256"
+      - name: Pubblica release
+        if: steps.check.outputs.build == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "Links-Icon-$VERSION.apk" "Links-Icon-$VERSION.apk.sha256" --target "$GITHUB_SHA" --title "Links Icon $VERSION" --generate-notes --latest

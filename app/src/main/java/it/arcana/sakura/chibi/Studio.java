@@ -28,8 +28,9 @@ public class Studio extends Activity {
   int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
   Button button(LinearLayout parent,String name,Runnable action){
     Button b=new Button(this);b.setText(name);b.setAllCaps(false);
+    android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setCornerRadius(dp(24));pill.setColor(parent.getChildCount()==0?0xffffc1d9:0xff46364f);b.setTextColor(parent.getChildCount()==0?0xff341528:0xffffedf7);b.setBackground(pill);b.setMinHeight(dp(48));b.setTextSize(15);
     b.setOnClickListener(v->{if(!busy)action.run();});
-    parent.addView(b,new LinearLayout.LayoutParams(0,-2,1));return b;
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(2),dp(4),dp(2),dp(4));parent.addView(b,lp);return b;
   }
   LinearLayout line(){LinearLayout l=new LinearLayout(this);panel.addView(l,-1,-2);return l;}
   void message(String msg){new AlertDialog.Builder(this).setTitle("Links Icon").setMessage(msg).setPositiveButton("OK",null).show();}
@@ -40,6 +41,7 @@ public class Studio extends Activity {
     panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(dp(14),dp(6),dp(14),dp(8));frame.addView(panel);setContentView(frame);
     info=new TextView(this);info.setTextColor(0xffffbed5);info.setTextSize(17);panel.addView(info,-1,dp(38));
     LinearLayout l=line();button(l,"＋ App",this::choose);button(l,"Dimensioni",this::size);button(l,"GitHub",this::sync);
+    if(prefs.getBoolean("developer",false)){Developer dev=new Developer(this);button(line(),"Studio sviluppatore   ›",dev::menu);}
     search=new EditText(this);search.setHint("Cerca · tocca per cambiare PNG");search.setSingleLine();panel.addView(search,-1,-2);
     list=new ListView(this);panel.addView(list,new LinearLayout.LayoutParams(-1,0,1));
     button(line(),"Genera e installa Links Icon Pack",()->work(this::build,this::install));
@@ -133,6 +135,12 @@ public class Studio extends Activity {
   }
   protected void onActivityResult(int request,int result,Intent data){
     super.onActivityResult(request,result,data);
+    if(request==74&&result==RESULT_OK&&data!=null){
+      work(()->{try(java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(getContentResolver().openOutputStream(data.getData()))){
+        for(int res:new int[]{R.drawable.ic_camera,R.drawable.ic_messaggi,R.drawable.ic_telefono,R.drawable.ic_firefox,R.drawable.ic_discord})
+          Pack.put(z,getResources().getResourceEntryName(res)+".png",Pack.bytes(getResources().openRawResource(res),4000000));
+      }},()->message("5 reference salvate. Estrai lo ZIP e allega le immagini al prompt."));return;
+    }
     if(request==55&&getPackageManager().canRequestPackageInstalls()){install();return;}
     if(request!=42||result!=RESULT_OK||data==null)return;
     try{
@@ -150,7 +158,8 @@ public class Studio extends Activity {
     try(FileOutputStream s=new FileOutputStream(tmp)){s.write(b);}
     if(!tmp.renameTo(new File(getFilesDir(),h+".png")))throw new IOException("Salvataggio fallito");
   }
-  byte[] png(String id)throws Exception{
+  byte[] png(String id)throws Exception{return png(id,scale());}
+  byte[] png(String id,int percent)throws Exception{
     byte[] b=Pack.bytes(source(id),10000000);valid(b);
     Bitmap src=BitmapFactory.decodeByteArray(b,0,b.length);
     if(src==null)throw new IOException(id);
@@ -163,7 +172,7 @@ public class Studio extends Activity {
       }
     }
     if(r<=l||bot<=t)throw new IOException("Immagine vuota: "+id);
-    float k=5.1f*scale()/Math.max(r-l,bot-t);
+    float k=5.1f*percent/Math.max(r-l,bot-t);
     float dx=(r-l)*k/2,dy=(bot-t)*k/2;
     Bitmap target=Bitmap.createBitmap(512,512,Bitmap.Config.ARGB_8888);
     new Canvas(target).drawBitmap(src,new Rect(l,t,r,bot),new RectF(256-dx,256-dy,256+dx,256+dy),new Paint(Paint.FILTER_BITMAP_FLAG));

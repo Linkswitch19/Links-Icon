@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/catalog.yml'
       - 'app/src/main/res/drawable-nodpi/ic_*.png'
       - 'tools/catalog.json'
       - 'tools/map.txt'
@@ -15,11 +16,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   index:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - run: python3 tools/generate.py
       - run: |
           git config user.name "github-actions[bot]"
@@ -27,3 +30,11 @@ jobs:
           git add app/src/main/assets app/src/main/res/xml app/src/main/java/it/arcana/sakura/chibi/Data.java
           git diff --cached --quiet || git commit -m "Aggiorna indice delle icone"
           git push origin HEAD:main
+      - run: python3 tools/release_icons.py
+      - name: Pubblica catalogo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f build/icons-tag || exit 0
+          tag=$(cat build/icons-tag)
+          gh release create "$tag" "build/$tag.zip" --target "$(git rev-parse HEAD)" --title "Links Icon · $tag" --notes-file build/notes.md --latest=false

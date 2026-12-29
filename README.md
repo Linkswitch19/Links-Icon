@@ -1,7 +1,28 @@
-# Links Icon · 1.0.2
+# Links Icon · 1.2
 
 **[Linkswitch19](https://github.com/Linkswitch19) · 2026**
 
+
+## Release automatiche
+
+I workflow funzionano sul ramo main. Abilita Actions nel repository e consenti la scrittura dei contenuti ai workflow. Se main richiede una pull request, il commit generato dal workflow del catalogo può essere bloccato. Non disabilitare le protezioni per aggirare un errore.
+
+- **Catalogo**. Le modifiche ai PNG ic_*.png, al catalogo, alla mappa o al generatore attivano catalog.yml. Se l'indice cambia, viene creato un archivio con index.json e i PNG, accompagnato da note su aggiunte, modifiche e rimozioni. Si parte da icons-v1.0.0. Il tag avanza di una patch per pubblicazione. Le release del catalogo non sostituiscono la release principale dell'app.
+- **Applicazione**. Incrementa versionCode e versionName in app/build.gradle nello stesso commit della nuova versione. Il formato ammesso è X.Y oppure X.Y.Z. app.yml verifica che il tag vX.Y non esista, compila, esegue i test, firma e pubblica APK, SHA-256 e note GitHub. I push delle sole icone non ricompilano l'APK. Usa un ramo principale fidato e verifica le modifiche ai workflow e agli script di build prima di integrarle.
+- **Firma**. In Settings → Secrets and variables → Actions configura LINKS_KEYSTORE_B64 (contenuto base64 del keystore PKCS12 a chiave singola) e LINKS_KEYSTORE_PASSWORD (password comune al keystore e alla chiave). Usa la stessa chiave per gli aggiornamenti. Non inserire mai questi valori nel codice. Se mancano i Secrets la pubblicazione dell'APK si ferma. Dopo la configurazione puoi rilanciarla da Actions → Pubblica APK Links Icon → Run workflow.
+- **Dal telefono**. Collega il repository pubblico su main e un token fine-grained con Contents e Actions in lettura e scrittura. Studio sviluppatore → Pubblica release avvia il workflow scelto sul codice già inviato. Il comando non carica bozze locali. Verifica l'esito su Actions. Un tag esistente non viene sovrascritto.
+- **Avviso in app**. Con il repository collegato, all'apertura della galleria viene controllata la release principale al massimo una volta ogni 24 ore dopo una verifica riuscita. Crediti → Verifica aggiornamenti forza il controllo. L'avviso apre la pagina della release e non installa software automaticamente. Nessun servizio in background.
+
+## Studio sviluppatore
+
+In Crediti tocca sette volte Versione 1.2. Da quel momento Gestisci e installa icone mostra Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
+
+- Per preparare un disegno scegli Genera prompt multiagente. Indica nome e funzione, gruppo, variante di Rin, espressione e posa. Copia il testo e allega il logo e le reference estratte da Esporta 5 reference PNG. L’app prepara le istruzioni per un generatore esterno.
+- Per usare un fork apri Crea un fork su GitHub e completa la procedura nel browser. In GitHub nella gestione sincronizza autore/repository/main. I repository devono essere pubblici e avere la struttura di Links Icon. Per evitare pubblicazioni sul progetto originale controlla la destinazione prima di confermare.
+- In Account e repository inserisci un token GitHub fine-grained a scadenza breve limitato al solo repository con Contents in lettura e scrittura. Il token è tenuto in memoria nella sessione di gestione. Usa Disconnetti token per eliminarlo dalla sessione e GitHub per revocarlo. Non salvarlo nei sorgenti. La verifica iniziale legge il ramo e i permessi dell’account. GitHub verifica la scrittura effettiva al momento della pubblicazione.
+- Importa un PNG da una riga o da ＋ App. Apri Pubblica una modifica, scegli una voce e controlla anteprima, identificatore e destinazione. Per le nuove icone scegli anche la categoria. Confronta prepara il commit. Pubblica invia un PNG normalizzato al 100% e l’indice, più catalogo e mappa per le aggiunte. Per una nuova app viene condiviso anche il componente di avvio selezionato. Nessun caricamento dell’elenco completo delle app installate.
+- Il push è diretto e senza forzatura. Richiede un ramo scrivibile. In caso di conflitto ripeti la sincronizzazione e controlla le modifiche locali. Il workflow incluso aggiorna anche i sorgenti generati su main. Se Actions è disabilitato nel fork, esegui tools/generate.py prima della successiva compilazione. Il catalogo online viene aggiornato dal commit anche senza il workflow.
+- Il nuovo APK aggiorna l’app, non i sorgenti del repository. Quando importi il progetto in un repository già attivo, conserva le eventuali modifiche successive a PNG, mappe e catalogo.
 Il pulsante Crediti apre la scheda del progetto con il link al profilo GitHub.
 
 <img src="app/src/main/res/drawable-nodpi/arcana.png" width="136" alt="Links Icon">
@@ -40,7 +61,7 @@ Apri la cartella che contiene settings.gradle in Android Studio. Usa JDK 17, And
 
 Il risultato è in `app/build/outputs/apk/debug/app-debug.apk`. La variante di debug usa il suffisso `.dev` per convivere con l'app installata.
 
-In alternativa, su Linux con JDK 17 o 21, Bash, zip e SDK configurato in ANDROID_HOME, esegui `bash tools/build-sdk.sh`. Produce `build/arcana-unsigned.apk`, da firmare prima dell'installazione. Se cambi versione, aggiorna anche i parametri dello script.
+In alternativa, su Linux con JDK 17 o 21, Bash, zip e SDK configurato in ANDROID_HOME, esegui `bash tools/build-sdk.sh`. Produce `build/arcana-unsigned.apk`, da firmare prima dell'installazione. La versione viene letta da app/build.gradle.
 
 ## Aggiornare le illustrazioni
 
@@ -136,7 +157,7 @@ prima di sostituire i file del progetto o compilare un APK.
 
 ## Firma e pubblicazione
 
-Per una release usa Generate Signed Bundle / APK in Android Studio. Conserva la chiave e le password fuori dal repository. La firma della versione 1.0.2 distribuita separatamente non è inclusa. Per aggiornare quella installazione servono la stessa chiave e un versionCode superiore. Per una distribuzione indipendente scegli un applicationId tuo e modifica anche il package del modello in pack/AndroidManifest.xml.
+Per una release usa Generate Signed Bundle / APK in Android Studio. Conserva la chiave e le password fuori dal repository. La firma della versione 1.2 distribuita separatamente non è inclusa. Per aggiornare quella installazione servono la stessa chiave e un versionCode superiore. Per una distribuzione indipendente scegli un applicationId tuo e modifica anche il package del modello in pack/AndroidManifest.xml.
 
 ## Compatibilità e privacy
 
