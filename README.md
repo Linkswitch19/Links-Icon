@@ -1,5 +1,8 @@
-# Links Icon · 1.17
+# Links Icon · 1.22
 
+In Aggiornamenti → Notifiche aggiornamenti puoi gestire gli avvisi. Con Internet disponibile Android pianifica una verifica circa ogni 24 ore, anche dopo un riavvio. Tocca la notifica per scaricare la nuova release e conferma l’installazione. Dopo l’aggiornamento premi Apri per aggiornare il pack.
+Teams e Twitch usano anche le attività di avvio rilevate sul telefono quando generi il pack.
+La schermata di preparazione mostra il conteggio delle icone elaborate. La firma e la verifica seguono la generazione delle immagini.
 La cornice Cartella ha il centro trasparente e le tre eroine sul bordo inferiore. Nel widget 2×2 tocca il bordo inferiore per modificare le app.
 In Crediti → Lingua scegli Italiano, English o Come il telefono. La scelta resta sul dispositivo. Aggiorna tutto mostra solo lo stato del pack e le conferme Android. Per aprire lo Studio usa il pulsante dedicato.
 Amazon Luna viene associata anche alla WebAPK rilevata sul dispositivo quando generi Links Icon Pack.
@@ -38,7 +41,7 @@ I workflow funzionano sul ramo main. Abilita Actions nel repository e consenti l
 
 Quando la modalità sviluppatore è attiva trovi Studio anche in alto nella galleria sugli schermi da 355 dp. In Studio i comandi si spostano a sinistra da 660 dp. Su schermi compatti in orizzontale scorri i comandi se necessario. Tocca una riga per cambiare il PNG o usa la spunta per includere o escludere l’icona.
 
-In Crediti tocca sette volte Versione 1.17. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
+In Crediti tocca sette volte Versione 1.22. Da quel momento Crediti mostra il pulsante Studio sviluppatore. Il menu consente di disattivare la modalità. I tocchi rendono visibile il menu, l’autorizzazione alla pubblicazione dipende da GitHub.
 
 - Genera prompt multiagente → seleziona gruppo e abiti → Genera → Esporta ZIP. Estrai il testo e allega STILE e ABITO insieme al logo originale. La voce archivio completo contiene tutte le alternative.
 

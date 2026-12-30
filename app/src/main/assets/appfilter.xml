@@ -250,6 +250,8 @@
 <item component="ComponentInfo{com.reddit.frontpage/launcher.vitruvian}" drawable="ic_reddit"/>
 <item component="ComponentInfo{com.reddit.frontpage/launcher.wallstreet}" drawable="ic_reddit"/>
 <item component="ComponentInfo{com.reddit.frontpage/launcher.worldcup2026}" drawable="ic_reddit"/>
+<item component="ComponentInfo{com.microsoft.teams/com.microsoft.skype.teams.Launcher}" drawable="ic_teams"/>
+<item component="ComponentInfo{com.microsoft.teams/com.microsoft.skype.teams.views.activities.MainActivity}" drawable="ic_teams"/>
 <item component="ComponentInfo{com.netflix.mediaclient/com.netflix.mediaclient.UIWebViewActivity}" drawable="ic_netflix"/>
 <item component="ComponentInfo{com.netflix.mediaclient/com.netflix.mediaclient.UIWebViewTabletActivity}" drawable="ic_netflix"/>
 <item component="ComponentInfo{com.netflix.mediaclient/com.netflix.mediaclient.ui.launch.UIWebViewActivity}" drawable="ic_netflix"/>
@@ -322,6 +324,8 @@
 <item component="ComponentInfo{de.motain.iliga/com.onefootball.android.activity.FastLaunchSplashScreenActivity}" drawable="ic_onefootball"/>
 <item component="ComponentInfo{de.motain.iliga/de.motain.iliga.activity.FastLaunchSplashScreenActivity}" drawable="ic_onefootball"/>
 <item component="ComponentInfo{de.motain.iliga/de.motain.iliga.activity.SplashScreenActivity}" drawable="ic_onefootball"/>
+<item component="ComponentInfo{tv.twitch.android.app/tv.twitch.android.apps.TwitchActivity}" drawable="ic_twitch"/>
+<item component="ComponentInfo{tv.twitch.android.app/tv.twitch.android.app.core.LandingActivity}" drawable="ic_twitch"/>
 <item component="ComponentInfo{com.paypal.android.p2pmobile/com.paypal.android.p2pmobile.activity.GridLauncherActivity}" drawable="ic_paypal"/>
 <item component="ComponentInfo{com.paypal.android.p2pmobile/com.paypal.android.p2pmobile.activity.HubActivity}" drawable="ic_paypal"/>
 <item component="ComponentInfo{com.paypal.android.p2pmobile/com.paypal.android.p2pmobile.activity.IntroActivity}" drawable="ic_paypal"/>

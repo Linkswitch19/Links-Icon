@@ -55,6 +55,7 @@
 <item drawable="ic_github"/>
 <item drawable="ic_tapo"/>
 <item drawable="ic_reddit"/>
+<item drawable="ic_teams"/>
 <category title="Multimedia e gaming"/>
 <item drawable="ic_netflix"/>
 <item drawable="ic_disney_plus"/>
@@ -69,6 +70,7 @@
 <item drawable="ic_gaming_hub"/>
 <item drawable="ic_zenless_zone_zero"/>
 <item drawable="ic_onefootball"/>
+<item drawable="ic_twitch"/>
 <category title="Servizi, acquisti e finanza"/>
 <item drawable="ic_paypal"/>
 <item drawable="ic_revolut"/>

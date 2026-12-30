@@ -23,16 +23,16 @@ final class Ui {
     TextView t=new TextView(c);t.setText(title);t.setTextSize(size);t.setTextColor(color);
     t.setTypeface(Typeface.create("sans-serif-medium",0));t.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);return t;
   }
-  static void menuItem(LinearLayout parent,int icon,String title,String detail,Runnable go){
+  static TextView menuItem(LinearLayout parent,int icon,String title,String detail,Runnable go){
     Context c=parent.getContext();int pad=dp(c,12);
     LinearLayout l=new LinearLayout(c);l.setGravity(Gravity.CENTER_VERTICAL);l.setPadding(pad,pad,pad,pad);
-    l.setBackground(tap(c,0xff332a40,18));
+    l.setBackground(tap(c,0xff382e45,20));
     if(icon!=0){ImageView im=new ImageView(c);im.setImageResource(icon);l.addView(im,dp(c,42),dp(c,42));}
     LinearLayout lines=new LinearLayout(c);lines.setOrientation(1);lines.setPadding(icon==0?0:pad,0,pad,0);
     lines.addView(label(c,title,16,icon==0?0xffffa7ac:TEXT));
-    if(!detail.isEmpty()){TextView sub=label(c,detail,13,MUTED);sub.setTypeface(Typeface.DEFAULT);sub.setPadding(0,dp(c,3),0,0);lines.addView(sub);}
+    TextView sub=null;if(!detail.isEmpty()){sub=label(c,detail,13,MUTED);sub.setTypeface(Typeface.DEFAULT);sub.setPadding(0,dp(c,3),0,0);lines.addView(sub);}
     l.addView(lines,new LinearLayout.LayoutParams(0,-2,1));l.addView(label(c,"›",24,MUTED));
-    l.setMinimumHeight(dp(c,52));l.setOnClickListener(v->go.run());
-    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(c,6);parent.addView(l,lp);
+    l.setMinimumHeight(dp(c,60));l.setOnClickListener(v->go.run());
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(c,10);parent.addView(l,lp);return sub;
   }
 }

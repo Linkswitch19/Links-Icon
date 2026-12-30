@@ -54,15 +54,17 @@ public class Studio extends LocalScreen {
   }
   static long packTime(Context c){return updated(c,"it.linkswitch19.linksicon.pack");}
   void updatePack(){
+    PackProgress screen=(PackProgress)this;
+    boolean sync=!screen.manual()&&!prefs.getBoolean("offlineOnly",false);
     work(()->{
       String repo=prefs.getString("repo","Linkswitch19/Links-Icon/main");
-      if(!prefs.getBoolean("offlineOnly",false))download(repo);
+      if(sync)download(repo);
       load();
       FolderWidget.refresh(this);
       info.post(()->info.setText(getString(R.string.li_building_icon_pack_264)));
       build();
-    },this::install);
-    info.setText(getString(R.string.li_syncing_catalog_265));
+    },()->{screen.ready();install();});
+    info.setText(sync?R.string.li_syncing_catalog_265:R.string.li_preparing_124);
   }
   void installed(){
     prefs.edit().putString("installedIndex",prefs.getString("builtIndex","")).apply();
@@ -127,7 +129,7 @@ public class Studio extends LocalScreen {
     TextView empty=Ui.label(this,getString(R.string.li_no_icons_found_try_app_91),15,Ui.MUTED);empty.setGravity(Gravity.CENTER);
     content.addView(empty,new LinearLayout.LayoutParams(-1,0,1));list.setEmptyView(empty);
     LinearLayout foot=new LinearLayout(this);content.addView(foot,-1,-2);
-    button(foot,getString(R.string.li_build_and_install_pack_92),()->work(this::build,this::install));
+    button(foot,getString(R.string.li_build_and_install_pack_92),()->startActivity(new Intent(this,PackProgress.class).putExtra("localBuild",true)));
     android.content.res.Configuration cfg=getResources().getConfiguration();adapt(cfg.screenWidthDp,cfg.screenHeightDp);
     body.addOnLayoutChangeListener((v,x,y,r,bottom,ox,oy,oright,obottom)->{
       if(r-x!=oright-ox||bottom-y!=obottom-oy){
@@ -146,14 +148,17 @@ public class Studio extends LocalScreen {
     String repo=prefs.getString("repo",null);if(repo!=null&&System.currentTimeMillis()-prefs.getLong("last",0)>86400000L)work(()->download(repo),()->{});
   }
   String local()throws Exception{return new String(Pack.bytes(getAssets().open("index.json"),2000000),"UTF-8");}
-  Set<String> lunaLaunchers(){
-    Set<String> result=new LinkedHashSet<>();
+  Map<String,String> detectedLaunchers(){
+    Map<String,String> result=new LinkedHashMap<>();
     PackageManager pm=getPackageManager();
     Intent intent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
     for(ResolveInfo app:pm.queryIntentActivities(intent,0)){
       String pkg=app.activityInfo.packageName;
-      if(pkg.startsWith("org.chromium.webapk.")&&Luna.matches(pkg,String.valueOf(app.loadLabel(pm))))
-        result.add(pkg+"/"+app.activityInfo.name);
+      String icon=null;
+      if("com.microsoft.teams".equals(pkg))icon="ic_teams";
+      else if("tv.twitch.android.app".equals(pkg))icon="ic_twitch";
+      else if(pkg.startsWith("org.chromium.webapk.")&&Luna.matches(pkg,String.valueOf(app.loadLabel(pm))))icon=Luna.ID;
+      if(icon!=null)result.put(pkg+"/"+app.activityInfo.name,icon);
     }
     return result;
   }
@@ -242,8 +247,8 @@ public class Studio extends LocalScreen {
         String key=a.optString(k);mapped.put(key,row.optString("id"));known.add(key.split("/",2)[0]);
       }
     }
-    if(rows.containsKey(Luna.ID))
-      for(String key:lunaLaunchers())mapped.putIfAbsent(key,Luna.ID);
+    for(Map.Entry<String,String> entry:detectedLaunchers().entrySet())
+      if(rows.containsKey(entry.getValue()))mapped.putIfAbsent(entry.getKey(),entry.getValue());
     for(ResolveInfo app:apps){
       String name=app.activityInfo.packageName;
       labels.add(app.loadLabel(pm).toString());packages.add(name);launched.add(name);
@@ -400,8 +405,10 @@ public class Studio extends LocalScreen {
       for(int i=0;i<a.length();i++)map.put(a.getString(i),selection.size());
       selection.add(id);
     }
-    int lunaIndex=selection.indexOf(Luna.ID);
-    if(lunaIndex>=0)for(String key:lunaLaunchers())map.putIfAbsent(key,lunaIndex);
+    for(Map.Entry<String,String> entry:detectedLaunchers().entrySet()){
+      int pos=selection.indexOf(entry.getValue());
+      if(pos>=0)map.putIfAbsent(entry.getKey(),pos);
+    }
     ArrayList<String> resourceNames=new ArrayList<>();
     for(String id:selection){
       String label=java.text.Normalizer.normalize(rows.get(id).optString("name"),java.text.Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("\\p{M}","").replaceAll("[^a-z0-9]+","_");
@@ -419,9 +426,18 @@ public class Studio extends LocalScreen {
     }
     File tmp=new File(getCacheDir(),"unsigned.apk"),signed=new File(getCacheDir(),"signed.tmp");
     try{
+      int[] completed={0};
+      long[] lastPreview={0};
       Pack.make(getAssets().open("template.bin"),Pack.bytes(getAssets().open("table.bin"),1000000),tmp,signed,i->{
-        if(i%5==0)runOnUiThread(()->info.setText(getString(R.string.li_icon_127)+(i+1)+getString(R.string.li_of_44)+selection.size()));
-        return png(selection.get(i));
+        String id=selection.get(i);
+        byte[] image=png(id);
+        int done=++completed[0];
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(done==1||done==selection.size()||now-lastPreview[0]>=220){
+          lastPreview[0]=now;
+          ((PackProgress)this).preview(image,done,selection.size(),localized(rows.get(id).optString("name")));
+        }
+        return image;
       },resourceNames,map,(PrivateKey)store.getKey(alias,null),(X509Certificate)store.getCertificate(alias));
       if(getPackageManager().getPackageArchiveInfo(signed.getAbsolutePath(),0)==null)throw new IOException(getString(R.string.li_unreadable_package_128));
       prefs.edit().remove("Links-Pack.apk").commit();

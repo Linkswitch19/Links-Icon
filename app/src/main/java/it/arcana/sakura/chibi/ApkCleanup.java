@@ -14,6 +14,6 @@ public class ApkCleanup extends BroadcastReceiver {
     if(!f.exists()||f.delete())p.edit().remove(name).apply();
   }
   public void onReceive(Context c,Intent i){
-    if(Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction()))clean(c);
+    if(Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())){clean(c);c.getSystemService(android.app.NotificationManager.class).cancel(ReleaseJob.ID);ReleaseJob.schedule(c);}
   }
 }

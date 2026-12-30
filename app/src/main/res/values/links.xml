@@ -279,4 +279,12 @@
     <string name="li_all_apps_277" formatted="false">"Tutte le app"</string>
     <string name="li_google_photos_278" formatted="false">"Google Foto"</string>
     <string name="li_microg_settings_279" formatted="false">"Impostazioni microG"</string>
+    <string name="li_return_studio">Torna allo Studio</string>
+    <string name="li_icon_count">%1$d di %2$d icone</string>
+    <string name="li_signing">Firma e verifica…</string>
+    <string name="li_notices">Notifiche aggiornamenti</string>
+    <string name="li_release_available">Links Icon %1$s disponibile</string>
+    <string name="li_tap_update">Tocca per scaricare e aggiornare</string>
+    <string name="li_notices_on">Attive · Gestisci in Android</string>
+    <string name="li_notices_off">Disattivate · Attiva in Android</string>
 </resources>

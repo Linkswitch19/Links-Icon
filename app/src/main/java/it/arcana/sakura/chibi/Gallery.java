@@ -55,6 +55,20 @@ public class Gallery extends LocalScreen {
       startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://"+getPackageName()+".export/Links-App.apk"),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
     }catch(RuntimeException e){Toast.makeText(this,getString(R.string.li_installation_unavailable_5),Toast.LENGTH_LONG).show();}
   }
+  void notices(boolean manual){
+    SharedPreferences p=getSharedPreferences("releaseNotices",0);
+    if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED
+        &&(!p.getBoolean("asked",false)||(manual&&shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)))){
+      p.edit().putBoolean("asked",true).apply();
+      requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},701);
+    }else if(manual){
+      boolean appOn=getSystemService(NotificationManager.class).areNotificationsEnabled();
+      Intent i=new Intent(appOn?android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS:android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+      i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName());
+      if(appOn)i.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,ReleaseJob.CHANNEL);
+      startActivity(i);
+    }
+  }
   void chooseLanguage(){
     String[] codes={"auto","it","en"};
     String current=getSharedPreferences("appearance",0).getString("language","auto");
@@ -101,7 +115,7 @@ public class Gallery extends LocalScreen {
   void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.17";}
+    catch(Exception e){return "1.22";}
   }
   void checkIcons(boolean manual,boolean releaseFailed){
     android.content.SharedPreferences pref=getSharedPreferences("studio",0);
@@ -120,11 +134,18 @@ public class Gallery extends LocalScreen {
           if(manual)updatePack();
           else new AlertDialog.Builder(this).setTitle(getString(R.string.li_icon_update_23)).setMessage(getString(R.string.li_sync_the_catalog_and_prepare_the_pac_24))
             .setPositiveButton(getString(R.string.li_update_25),(d,w)->updatePack()).setNegativeButton(getString(R.string.li_later_26),null).show();
+        }else if(manual && !releaseFailed && creditsStatus!=null){
+          creditsStatus.setText("✓ "+getString(R.string.li_app_and_icons_up_to_date_28));
+          creditsStatus.setTextColor(0xff99e4bc);
         }else if(manual)Toast.makeText(this,releaseFailed?getString(R.string.li_icons_up_to_date_apk_check_failed_27):getString(R.string.li_app_and_icons_up_to_date_28),Toast.LENGTH_LONG).show();
       });
     }catch(Exception e){if(manual)runOnUiThread(()->Toast.makeText(this,releaseFailed?getString(R.string.li_could_not_check_the_app_or_icons_29):getString(R.string.li_app_up_to_date_catalog_unavailable_30),Toast.LENGTH_LONG).show());}
   }
   void updates(boolean manual){
+    if(manual && creditsStatus!=null){
+      creditsStatus.setTextColor(Ui.MUTED);
+      creditsStatus.setText(getString(R.string.li_app_and_icons_52)+version());
+    }
     if(manual)Toast.makeText(this,getString(R.string.li_checking_for_updates_266),Toast.LENGTH_SHORT).show();
     android.content.SharedPreferences prefs=getSharedPreferences("studio",0);
     String repo=prefs.getString("repo",null);
@@ -132,7 +153,7 @@ public class Gallery extends LocalScreen {
     if(repo==null)repo="Linkswitch19/Links-Icon/main";
     final String project=repo.substring(0,repo.lastIndexOf('/'));
     String last="release_"+project;
-    if(!manual&&System.currentTimeMillis()-prefs.getLong(last,0)<86400000L)return;
+    if(!manual&&!ReleaseJob.reserve(this,project))return;
     new Thread(()->{
       java.net.HttpURLConnection c=null;
       try{
@@ -278,7 +299,16 @@ public class Gallery extends LocalScreen {
 
   public void onCreate(Bundle state) {
     super.onCreate(state);initLabels();
-    if(state==null)updates(false);
+    ReleaseJob.channel(this);
+    ReleaseJob.schedule(this);
+    if(this instanceof ReleaseTap){
+      attempted=true;
+      String v=getIntent().getStringExtra("release");
+      String project=ReleaseJob.project(this);
+      if(state==null&&project.equals(getIntent().getStringExtra("project"))&&v!=null&&Versions.compare(v,version())>0)
+        downloadApp(project,v);
+      else if(state==null)updates(true);
+    }else if(state==null)updates(false);
     if (state != null) {
       pending = state.getInt("pending");
       cat = state.getInt("cat");
@@ -335,6 +365,7 @@ public class Gallery extends LocalScreen {
         Ui.menuItem(l,R.drawable.ic_links_icon,getString(R.string.li_update_all_51),getString(R.string.li_app_and_icons_52)+version(),()->{menu.dismiss();updates(true);});
         if(Studio.packTime(this)>0)Ui.menuItem(l,R.drawable.ic_links_icon,getString(R.string.li_update_icon_pack_53),getString(R.string.li_sync_and_prepare_icons_for_theme_par_54),()->{menu.dismiss();updatePack();});
         Ui.menuItem(l,R.drawable.ic_archivio,getString(R.string.li_choose_apk_version_55),getString(R.string.li_browse_available_releases_56),()->{menu.dismiss();history();});
+        Ui.menuItem(l,R.drawable.ic_links_icon,getString(R.string.li_notices),getString(ReleaseJob.enabled(this)?R.string.li_notices_on:R.string.li_notices_off),()->{menu.dismiss();notices(true);});
         menu.show();
       });
       LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(49),1);
@@ -391,56 +422,62 @@ public class Gallery extends LocalScreen {
     filter();
   }
 
+  private TextView creditsStatus;
+
   private void showCredits() {
-    final String profile = "https://github.com/Linkswitch19";
-    LinearLayout panel = new LinearLayout(this);
-    panel.setOrientation(LinearLayout.VERTICAL);
-    panel.setGravity(Gravity.CENTER);
-    panel.setBackgroundColor(Color.TRANSPARENT);
-    panel.setPadding(dp(16), dp(18), dp(16), dp(18));
-    ImageView emblem = new ImageView(this);
+    Dialog dialog=new Dialog(this,R.style.LinksDialog);
+    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+    LinearLayout body=new LinearLayout(this);
+    body.setOrientation(1);
+    body.setPadding(dp(16),dp(8),dp(16),dp(16));
+    LinearLayout bar=new LinearLayout(this);
+    bar.setGravity(Gravity.CENTER_VERTICAL);
+    bar.addView(Ui.label(this,getString(R.string.li_credits_45),18,Ui.TEXT),new LinearLayout.LayoutParams(0,-2,1));
+    TextView close=Ui.label(this,"×",26,Ui.ROSE);
+    close.setGravity(Gravity.CENTER);
+    close.setBackground(Ui.tap(this,0x10ffffff,24));
+    close.setContentDescription(getString(R.string.li_close_18));
+    close.setOnClickListener(v->dialog.dismiss());
+    bar.addView(close,dp(48),dp(48));
+    body.addView(bar,-1,-2);
+    ScrollView scroll=new ScrollView(this);
+    LinearLayout panel=new LinearLayout(this);
+    panel.setOrientation(1);
+    panel.setGravity(Gravity.CENTER_HORIZONTAL);
+    scroll.addView(panel);
+    body.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
+    ImageView emblem=new ImageView(this);
     emblem.setImageResource(R.drawable.arcana);
-    panel.addView(emblem, dp(100), dp(100));
-    TextView name = text("Links Icon", 24, white);
-    name.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+    panel.addView(emblem,dp(84),dp(84));
+    TextView name=Ui.label(this,"Links Icon",23,Ui.TEXT);
+    name.setTypeface(Typeface.DEFAULT_BOLD);
     panel.addView(name);
-    TextView version=text(getString(R.string.li_version_58)+version(),16,pink);
-    if(getSharedPreferences("studio",0).getBoolean("developer",false)){
-      Button studio=new Button(this);studio.setText(getString(R.string.li_developer_studio_59));
-      studio.setOnClickListener(v->startActivity(new Intent(this,Studio.class)));panel.addView(studio,-1,dp(50));
-    }
+    TextView version=Ui.label(this,getString(R.string.li_version_58)+version(),15,Ui.ROSE);
+    version.setGravity(Gravity.CENTER);
+    version.setMinHeight(dp(48));
     int[] taps={0};
     version.setOnClickListener(v->{if(!getSharedPreferences("studio",0).getBoolean("developer",false)&&++taps[0]==7){getSharedPreferences("studio",0).edit().putBoolean("developer",true).apply();Toast.makeText(this,getString(R.string.li_developer_mode_enabled_60),Toast.LENGTH_SHORT).show();recreate();}});
-    panel.addView(version,-1,dp(48));
-    Button language=new Button(this);
-    language.setText(getString(R.string.li_language_260)+" · Italiano / English");
-    language.setAllCaps(false);
-    language.setOnClickListener(v->chooseLanguage());
-    panel.addView(language,-1,dp(56));
-    Button check=new Button(this);check.setText(getString(R.string.li_update_all_51));check.setOnClickListener(v->updates(true));panel.addView(check,-1,dp(50));
-    panel.addView(text("Linkswitch19 · 2026", 18, pink), -1, dp(42));
-    TextView link = text(profile, 14, white);
-    link.setTextIsSelectable(true);
-    panel.addView(link);
-    Button github = new Button(this);
-    github.setText(getString(R.string.li_open_github_profile_61));
-    github.setAllCaps(false);
-    github.setTextColor(bg);
-    github.setBackground(box(pink));
-    github.setOnClickListener(v -> {
-      try {
-        startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(profile)));
-      } catch (ActivityNotFoundException e) {
-        Toast.makeText(this, getString(R.string.li_no_browser_available_you_can_copy_th_62), Toast.LENGTH_LONG).show();
-      }
+    panel.addView(version,-1,-2);
+    String lang=getSharedPreferences("appearance",0).getString("language","auto");
+    Ui.menuItem(panel,R.drawable.ic_impostazioni,getString(R.string.li_language_260),
+        "it".equals(lang)?"Italiano":"en".equals(lang)?"English":getString(R.string.li_system_default_261),this::chooseLanguage);
+    creditsStatus=Ui.menuItem(panel,R.drawable.ic_links_icon,getString(R.string.li_update_all_51),
+        getString(R.string.li_app_and_icons_52)+version(),()->updates(true));
+    String profile="https://github.com/Linkswitch19";
+    Ui.menuItem(panel,R.drawable.ic_github,"Linkswitch19 · 2026",getString(R.string.li_open_github_profile_61),()->{
+      try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(profile)));}
+      catch(ActivityNotFoundException e){new AlertDialog.Builder(this).setMessage(profile).setPositiveButton(android.R.string.ok,null).show();}
     });
-    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(50));
-    lp.topMargin = dp(18);
-    panel.addView(github, lp);
-    ScrollView scroll = new ScrollView(this);
-    scroll.addView(panel);
-    new AlertDialog.Builder(this).setTitle(getString(R.string.li_credits_45)).setView(scroll)
-        .setNegativeButton(getString(R.string.li_close_18), null).show();
+    if(getSharedPreferences("studio",0).getBoolean("developer",false)){
+      Ui.menuItem(panel,R.drawable.ic_galleria,getString(R.string.li_developer_studio_59),"",()->{
+        dialog.dismiss();startActivity(new Intent(this,Studio.class));
+      });
+    }
+    dialog.setOnDismissListener(d->creditsStatus=null);
+    dialog.setContentView(body);
+    dialog.show();
+    int width=getResources().getConfiguration().screenWidthDp;
+    dialog.getWindow().setLayout(dp(Math.min(412,width-32)),-2);
   }
 
   void check(final int k) {
@@ -586,6 +623,8 @@ public class Gallery extends LocalScreen {
     super.onResume();active=true;
     ApkCleanup.clean(this);
     if(readyApk){installApp();return;}
+    if(this instanceof ReleaseTap)return;
+    if(Build.VERSION.SDK_INT>=33&&!getSharedPreferences("releaseNotices",0).getBoolean("asked",false)&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){notices(false);return;}
     boolean custom=Studio.syncPack(this);
     shortcut(getResources().getConfiguration().screenWidthDp);
     if(!attempted&&custom&&PackUpdate.needed(Studio.updated(this,getPackageName()),Studio.packTime(this)))updatePack();

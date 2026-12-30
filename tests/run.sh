@@ -15,7 +15,7 @@ for a in all one; do
 done
 aapt dump resources "$t/all.apk" > "$t/res"
 aapt dump xmltree "$t/all.apk" res/xml/drawable.xml > "$t/names"
-for key in ic_amazon_luna ic_firefox; do
+for key in ic_amazon_luna ic_firefox ic_teams ic_twitch; do
   grep -Fq ":drawable/$key:" "$t/res"
   grep -Fq "$key" "$t/names"
   unzip -p "$t/all.apk" assets/appfilter.xml | grep -F "$key" >/dev/null
