@@ -32,7 +32,7 @@
     <string name="li_app_up_to_date_catalog_unavailable_30" formatted="false">"App aggiornata · catalogo non raggiungibile"</string>
     <string name="li_links_icon_available_31" formatted="false">"Disponibile Links Icon "</string>
     <string name="li_from_32" formatted="false">"Da "</string>
-    <string name="li_ntap_open_after_installation_links_i_33" formatted="false">"\nDopo l’installazione premi Apri. Links Icon prepara automaticamente il pack personalizzato, se presente."</string>
+    <string name="li_ntap_open_after_installation_links_i_33" formatted="false">"\nDopo l’installazione tocca la notifica oppure apri Links Icon per completare l’aggiornamento."</string>
     <string name="li_app_up_to_date_34" formatted="false">"App aggiornata"</string>
     <string name="li_all_35" formatted="false">"Tutte"</string>
     <string name="li_system_36" formatted="false">"Sistema"</string>
@@ -287,4 +287,6 @@
     <string name="li_tap_update">Tocca per scaricare e aggiornare</string>
     <string name="li_notices_on">Attive · Gestisci in Android</string>
     <string name="li_notices_off">Disattivate · Attiva in Android</string>
+    <string name="li_finish_update">Tocca per completare l’aggiornamento</string>
+    <string name="li_verify_signature">Verifica della firma…</string>
 </resources>

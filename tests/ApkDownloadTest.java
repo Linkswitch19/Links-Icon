@@ -11,6 +11,10 @@ public class ApkDownloadTest {
      try{ApkDownload.copy(new ByteArrayInputStream(new byte[c[0]]),out,c[1],c[2]);if(c[3]==0||out.size()!=c[0])throw new AssertionError();}
      catch(IOException ex){if(c[3]==1)throw ex;}
    }
+   java.util.List<Integer> steps=new java.util.ArrayList<>();
+   ApkDownload.copy(new ByteArrayInputStream(new byte[131072]),new ByteArrayOutputStream(),131072,131072,steps::add);
+   if(!steps.equals(java.util.Arrays.asList(50,100)))throw new AssertionError(steps);
+   ApkDownload.copy(new ByteArrayInputStream(new byte[1]),new ByteArrayOutputStream(),-1,5,n->{throw new AssertionError();});
    System.out.println("OK APK URLs and download bounds");
  }
 }

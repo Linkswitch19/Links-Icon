@@ -16,15 +16,42 @@ public class Gallery extends LocalScreen {
   static final java.util.concurrent.atomic.AtomicBoolean fetching=new java.util.concurrent.atomic.AtomicBoolean();
   boolean readyApk,active;
   protected void onPause(){active=false;super.onPause();}
+  Dialog downloadDialog;
+  protected void onDestroy(){
+    if(downloadDialog!=null)downloadDialog.dismiss();
+    super.onDestroy();
+  }
   void downloadApp(String project,String v){
     if(!fetching.compareAndSet(false,true))return;
-    ProgressDialog progress=new ProgressDialog(this);
-    progress.setMessage(getString(R.string.li_downloading_links_icon_0)+v+"…");progress.setCancelable(false);progress.show();
+    Dialog progress=new Dialog(this,R.style.LinksDialog);
+    progress.requestWindowFeature(Window.FEATURE_NO_TITLE);
+    progress.setCancelable(false);
+    ScrollView scroll=new ScrollView(this);
+    LinearLayout box=new LinearLayout(this);
+    box.setOrientation(1);box.setGravity(Gravity.CENTER);
+    box.setPadding(dp(24),dp(26),dp(24),dp(26));
+    ImageView hero=new ImageView(this);hero.setImageResource(R.drawable.arcana);
+    box.addView(hero,dp(100),dp(100));
+    TextView title=Ui.label(this,"Links Icon · "+v,22,Ui.TEXT);
+    title.setPadding(0,dp(10),0,dp(18));box.addView(title);
+    ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+    bar.setIndeterminate(true);
+    box.addView(bar,-1,dp(14));
+    String message=getString(R.string.li_downloading_links_icon_0)+v;
+    TextView detail=Ui.label(this,message+"…",14,Ui.ROSE);
+    detail.setGravity(Gravity.CENTER);detail.setPadding(0,dp(10),0,0);
+    box.addView(detail);
+    scroll.addView(box);progress.setContentView(scroll);progress.show();
+    progress.getWindow().setLayout(dp(Math.min(390,getResources().getConfiguration().screenWidthDp-32)),-2);
+    downloadDialog=progress;
     new Thread(()->{
       File tmp=new File(getCacheDir(),"Links-App.part.apk");
       String error=null;
       try{
-        ApkDownload.get("https://github.com/"+project+"/releases/download/v"+v+"/Links-Icon-"+v+".apk",tmp);
+        ApkDownload.get("https://github.com/"+project+"/releases/download/v"+v+"/Links-Icon-"+v+".apk",tmp,n->runOnUiThread(()->{
+          bar.setIndeterminate(false);bar.setProgress(n);detail.setText(message+" · "+n+"%");
+        }));
+        runOnUiThread(()->detail.setText(R.string.li_verify_signature));
         android.content.pm.PackageManager pm=getPackageManager();
         android.content.pm.PackageInfo apk=pm.getPackageArchiveInfo(tmp.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
         android.content.pm.PackageInfo self=pm.getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
@@ -33,12 +60,13 @@ public class Gallery extends LocalScreen {
           throw new IOException(getString(R.string.li_invalid_apk_identity_version_or_sign_1));
         getSharedPreferences("studio",0).edit().remove("Links-App.apk").commit();
         if(!tmp.renameTo(new File(getCacheDir(),"Links-App.apk")))throw new IOException(getString(R.string.li_could_not_save_2));
+        getSharedPreferences("studio",0).edit().putString("downloadVersion",v).commit();
       }catch(Exception e){error=e instanceof IOException?e.getMessage():getString(R.string.li_apk_verification_failed_3);if(error==null)error=getString(R.string.li_download_failed_4);}
       finally{tmp.delete();fetching.set(false);}
       String failure=error;
       runOnUiThread(()->{
         if(isDestroyed()||isFinishing())return;
-        progress.dismiss();
+        progress.dismiss();downloadDialog=null;
         if(failure!=null){Toast.makeText(this,localized(failure),Toast.LENGTH_LONG).show();return;}
         readyApk=true;if(active)installApp();
       });
@@ -51,9 +79,11 @@ public class Gallery extends LocalScreen {
         startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+getPackageName())),81);return;
       }
       long now=Studio.updated(this,getPackageName());
-      getSharedPreferences("studio",0).edit().putLong("pendingAll",now).putLong("Links-App.apk",now).commit();
+      SharedPreferences prefs=getSharedPreferences("studio",0);
+      if(!prefs.edit().putString("pendingVersion",prefs.getString("downloadVersion",null))
+          .putLong("pendingAll",now).putLong("Links-App.apk",now).commit())throw new IllegalStateException();
       startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://"+getPackageName()+".export/Links-App.apk"),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
-    }catch(RuntimeException e){Toast.makeText(this,getString(R.string.li_installation_unavailable_5),Toast.LENGTH_LONG).show();}
+    }catch(RuntimeException e){getSharedPreferences("studio",0).edit().remove("pendingAll").remove("pendingVersion").apply();Toast.makeText(this,getString(R.string.li_installation_unavailable_5),Toast.LENGTH_LONG).show();}
   }
   void notices(boolean manual){
     SharedPreferences p=getSharedPreferences("releaseNotices",0);
@@ -115,7 +145,7 @@ public class Gallery extends LocalScreen {
   void openRelease(String url){startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
   String version(){
     try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-    catch(Exception e){return "1.22";}
+    catch(Exception e){return "1.23";}
   }
   void checkIcons(boolean manual,boolean releaseFailed){
     android.content.SharedPreferences pref=getSharedPreferences("studio",0);
@@ -308,7 +338,7 @@ public class Gallery extends LocalScreen {
       if(state==null&&project.equals(getIntent().getStringExtra("project"))&&v!=null&&Versions.compare(v,version())>0)
         downloadApp(project,v);
       else if(state==null)updates(true);
-    }else if(state==null)updates(false);
+    }else if(state==null&&!ApkCleanup.pending(this))updates(false);
     if (state != null) {
       pending = state.getInt("pending");
       cat = state.getInt("cat");
@@ -615,7 +645,7 @@ public class Gallery extends LocalScreen {
   }
   boolean attempted;
   void updatePack(){
-    getSharedPreferences("studio",0).edit().remove("pendingAll").apply();
+    getSharedPreferences("studio",0).edit().remove("pendingAll").remove("pendingVersion").apply();
     attempted=true;
     startActivity(new Intent(this,PackProgress.class));
   }
@@ -624,10 +654,12 @@ public class Gallery extends LocalScreen {
     ApkCleanup.clean(this);
     if(readyApk){installApp();return;}
     if(this instanceof ReleaseTap)return;
-    if(Build.VERSION.SDK_INT>=33&&!getSharedPreferences("releaseNotices",0).getBoolean("asked",false)&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){notices(false);return;}
+    boolean resumeUpdate=ApkCleanup.pending(this);
+    if(resumeUpdate)getSystemService(NotificationManager.class).cancel(ApkCleanup.FINISH);
+    if(!resumeUpdate&&Build.VERSION.SDK_INT>=33&&!getSharedPreferences("releaseNotices",0).getBoolean("asked",false)&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){notices(false);return;}
     boolean custom=Studio.syncPack(this);
     shortcut(getResources().getConfiguration().screenWidthDp);
     if(!attempted&&custom&&PackUpdate.needed(Studio.updated(this,getPackageName()),Studio.packTime(this)))updatePack();
-    else if(!custom&&getPackageInfoUpdated()){getSharedPreferences("studio",0).edit().remove("pendingAll").apply();new Thread(()->checkIcons(true,false)).start();}
+    else if(resumeUpdate){getSharedPreferences("studio",0).edit().remove("pendingAll").remove("pendingVersion").apply();new Thread(()->checkIcons(true,false)).start();}
   }
 }
