@@ -1,0 +1,282 @@
+<resources>
+    <string name="li_downloading_links_icon_0" formatted="false">"Downloading Links Icon "</string>
+    <string name="li_invalid_apk_identity_version_or_sign_1" formatted="false">"Invalid APK identity, version or signature"</string>
+    <string name="li_could_not_save_2" formatted="false">"Could not save"</string>
+    <string name="li_apk_verification_failed_3" formatted="false">"APK verification failed"</string>
+    <string name="li_download_failed_4" formatted="false">"Download failed"</string>
+    <string name="li_installation_unavailable_5" formatted="false">"Installation unavailable"</string>
+    <string name="li_loading_versions_6" formatted="false">"Loading versions…"</string>
+    <string name="li_installed_7" formatted="false">"  ·  installed"</string>
+    <string name="li_update_8" formatted="false">"  ·  update"</string>
+    <string name="li_previous_9" formatted="false">"  ·  previous"</string>
+    <string name="li_apk_versions_10" formatted="false">"APK versions · "</string>
+    <string name="li_installed_11" formatted="false">" installed"</string>
+    <string name="li_nandroid_usually_blocks_downgrades_u_12" formatted="false">"\nAndroid usually blocks downgrades. Uninstalling will delete local data and your custom pack signing key."</string>
+    <string name="li_nconfirm_installation_after_the_down_13" formatted="false">"\nConfirm installation after the download."</string>
+    <string name="li_download_apk_14" formatted="false">"Download APK"</string>
+    <string name="li_release_notes_15" formatted="false">"Release notes"</string>
+    <string name="li_cancel_16" formatted="false">"Cancel"</string>
+    <string name="li_all_releases_17" formatted="false">"All releases"</string>
+    <string name="li_close_18" formatted="false">"Close"</string>
+    <string name="li_list_unavailable_open_github_release_19" formatted="false">"List unavailable. Open GitHub releases?"</string>
+    <string name="li_open_20" formatted="false">"Open"</string>
+    <string name="li_apk_check_failed_offline_icons_21" formatted="false">"APK check failed · offline icons"</string>
+    <string name="li_app_up_to_date_offline_icons_22" formatted="false">"App up to date · offline icons"</string>
+    <string name="li_icon_update_23" formatted="false">"Icon update"</string>
+    <string name="li_sync_the_catalog_and_prepare_the_pac_24" formatted="false">"Sync the catalog and prepare the pack for Theme Park?"</string>
+    <string name="li_update_25" formatted="false">"Update"</string>
+    <string name="li_later_26" formatted="false">"Later"</string>
+    <string name="li_icons_up_to_date_apk_check_failed_27" formatted="false">"Icons up to date · APK check failed"</string>
+    <string name="li_app_and_icons_up_to_date_28" formatted="false">"App and icons up to date"</string>
+    <string name="li_could_not_check_the_app_or_icons_29" formatted="false">"Could not check the app or icons"</string>
+    <string name="li_app_up_to_date_catalog_unavailable_30" formatted="false">"App up to date · catalog unavailable"</string>
+    <string name="li_links_icon_available_31" formatted="false">"Links Icon available · "</string>
+    <string name="li_from_32" formatted="false">"From "</string>
+    <string name="li_ntap_open_after_installation_links_i_33" formatted="false">"\nTap Open after installation. Links Icon will prepare your custom pack automatically if you have one."</string>
+    <string name="li_app_up_to_date_34" formatted="false">"App up to date"</string>
+    <string name="li_all_35" formatted="false">"All"</string>
+    <string name="li_system_36" formatted="false">"System"</string>
+    <string name="li_google_ai_37" formatted="false">"Google &amp; AI"</string>
+    <string name="li_media_games_38" formatted="false">"Media &amp; games"</string>
+    <string name="li_services_39" formatted="false">"Services"</string>
+    <string name="li_samsung_extras_40" formatted="false">"Samsung extras"</string>
+    <string name="li_together_41" formatted="false">"Together"</string>
+    <string name="li_no_results_42" formatted="false">"No results"</string>
+    <string name="li_icons_43" formatted="false">" icons"</string>
+    <string name="li_of_44" formatted="false">" of "</string>
+    <string name="li_credits_45" formatted="false">"Credits"</string>
+    <string name="li_open_theme_park_46" formatted="false">"Open Theme Park"</string>
+    <string name="li_updates_47" formatted="false">"Updates"</string>
+    <string name="li_how_to_apply_icons_48" formatted="false">"How to apply icons"</string>
+    <string name="li_open_good_lock_theme_park_icons_crea_49" formatted="false">"Open Good Lock → Theme Park → Icons. Create or edit a theme, choose Iconpack → "</string>
+    <string name="li_save_and_apply_50" formatted="false">", save and apply."</string>
+    <string name="li_update_all_51" formatted="false">"Update all"</string>
+    <string name="li_app_and_icons_52" formatted="false">"App and icons · "</string>
+    <string name="li_update_icon_pack_53" formatted="false">"Update icon pack"</string>
+    <string name="li_sync_and_prepare_icons_for_theme_par_54" formatted="false">"Sync and prepare icons for Theme Park"</string>
+    <string name="li_choose_apk_version_55" formatted="false">"Choose APK version"</string>
+    <string name="li_browse_available_releases_56" formatted="false">"Browse available releases"</string>
+    <string name="li_search_apps_57" formatted="false">"Search apps"</string>
+    <string name="li_version_58" formatted="false">"Version "</string>
+    <string name="li_developer_studio_59" formatted="false">"Developer Studio"</string>
+    <string name="li_developer_mode_enabled_60" formatted="false">"Developer mode enabled"</string>
+    <string name="li_open_github_profile_61" formatted="false">"Open GitHub profile"</string>
+    <string name="li_no_browser_available_you_can_copy_th_62" formatted="false">"No browser available. You can copy the link."</string>
+    <string name="li_check_app_63" formatted="false">"Check app"</string>
+    <string name="li_no_matching_app_found_web_shortcuts__64" formatted="false">"No matching app found. Web shortcuts may depend on the"</string>
+    <string name="li_browser_65" formatted="false">" browser."</string>
+    <string name="li_shortcuts_unavailable_66" formatted="false">"Shortcuts unavailable"</string>
+    <string name="li_add_to_home_screen_67" formatted="false">"Add to Home screen?"</string>
+    <string name="li_create_a_shortcut_with_the_chibi_ico_68" formatted="false">"Create a shortcut with the chibi icon. The app drawer stays"</string>
+    <string name="li_unchanged_69" formatted="false">" unchanged."</string>
+    <string name="li_add_70" formatted="false">"Add"</string>
+    <string name="li_could_not_create_shortcut_71" formatted="false">"Could not create shortcut"</string>
+    <string name="li_512_512_tap_to_change_background_72" formatted="false">"512 × 512   ·   Tap to change background"</string>
+    <string name="li_save_png_73" formatted="false">"Save PNG"</string>
+    <string name="li_save_failed_74" formatted="false">"Save failed"</string>
+    <string name="li_png_saved_75" formatted="false">"PNG saved"</string>
+    <string name="li_updating_icons_76" formatted="false">"Updating icons…"</string>
+    <string name="li_pack_updated_77" formatted="false">"Pack updated"</string>
+    <string name="li_if_the_old_icons_still_appear_select_78" formatted="false">"If the old icons still appear, select Links Icon Pack again and reapply the theme in Theme Park."</string>
+    <string name="li_open_good_lock_theme_park_icons_79" formatted="false">"Open Good Lock → Theme Park → Icons."</string>
+    <string name="li_done_80" formatted="false">"Done"</string>
+    <string name="li_installation_not_confirmed_81" formatted="false">"Installation not confirmed"</string>
+    <string name="li_your_pack_is_ready_you_can_reopen_th_82" formatted="false">"Your pack is ready. You can reopen the Android confirmation without rebuilding it."</string>
+    <string name="li_try_again_83" formatted="false">"Try again"</string>
+    <string name="li_build_84" formatted="false">"Build"</string>
+    <string name="li_back_85" formatted="false">"Back"</string>
+    <string name="li_size_86" formatted="false">"Size"</string>
+    <string name="li_catalog_87" formatted="false">"Catalog"</string>
+    <string name="li_create_icon_88" formatted="false">"Create icon"</string>
+    <string name="li_studio_github_89" formatted="false">"Studio &amp; GitHub"</string>
+    <string name="li_search_icons_90" formatted="false">"Search icons"</string>
+    <string name="li_no_icons_found_try_app_91" formatted="false">"No icons found. Try ＋ App"</string>
+    <string name="li_build_and_install_pack_92" formatted="false">"Build and install pack"</string>
+    <string name="li_missing_png_for_93" formatted="false">"Missing PNG for "</string>
+    <string name="li_sync_the_catalog_or_import_the_png_a_94" formatted="false">". Sync the catalog or import the PNG again."</string>
+    <string name="li_icons_95" formatted="false">" icons  ·  "</string>
+    <string name="li_local_change_96" formatted="false">"Local change"</string>
+    <string name="li_included_97" formatted="false">"Included"</string>
+    <string name="li_excluded_98" formatted="false">"Excluded"</string>
+    <string name="li_include_99" formatted="false">"Include "</string>
+    <string name="li_icon_size_100" formatted="false">"Icon size"</string>
+    <string name="li_100_maximum_101" formatted="false">"100% · maximum"</string>
+    <string name="li_import_png_102" formatted="false">"Import PNG"</string>
+    <string name="li_remove_103" formatted="false">"Remove"</string>
+    <string name="li_reset_104" formatted="false">"Reset"</string>
+    <string name="li_search_by_app_or_package_name_105" formatted="false">"Search by app or package name"</string>
+    <string name="li_launchable_apps_106" formatted="false">"Launchable apps"</string>
+    <string name="li_all_visible_apps_107" formatted="false">"All visible apps"</string>
+    <string name="li_system_apps_108" formatted="false">"System apps"</string>
+    <string name="li_system_apps_without_launcher_109" formatted="false">"System apps without launcher"</string>
+    <string name="li_unmatched_only_110" formatted="false">"Unmatched only"</string>
+    <string name="li_no_apps_found_111" formatted="false">"No apps found"</string>
+    <string name="li_no_launcher_112" formatted="false">"  ·  no launcher"</string>
+    <string name="li_add_app_113" formatted="false">"Add app"</string>
+    <string name="li_copy_list_114" formatted="false">"Copy list"</string>
+    <string name="li_copy_115" formatted="false">"Copy "</string>
+    <string name="li_entries_116" formatted="false">" entries?"</string>
+    <string name="li_the_clipboard_will_contain_the_names_117" formatted="false">"The clipboard will contain the names and packages of filtered results. Review the list before sharing."</string>
+    <string name="li_copy_118" formatted="false">"Copy"</string>
+    <string name="li_n_nno_launcher_activity_found_copy_t_119" formatted="false">"\n\nNo launcher activity found. Copy the name to prepare a PNG. Automatic matching is unavailable."</string>
+    <string name="li_copy_name_120" formatted="false">"Copy name"</string>
+    <string name="li_choose_a_png_up_to_2048_2048_121" formatted="false">"Choose a PNG up to 2048 × 2048"</string>
+    <string name="li_zip_saved_extract_it_and_open_00_leg_122" formatted="false">"ZIP saved. Extract it and open 00_LEGGIMI.txt. Attach the requested images and the app logo."</string>
+    <string name="li_empty_image_123" formatted="false">"Empty image · "</string>
+    <string name="li_preparing_124" formatted="false">"Preparing…"</string>
+    <string name="li_update_interrupted_125" formatted="false">"Update interrupted"</string>
+    <string name="li_nyour_installed_pack_has_not_changed_126" formatted="false">"\nYour installed pack has not changed."</string>
+    <string name="li_icon_127" formatted="false">"Icon "</string>
+    <string name="li_unreadable_package_128" formatted="false">"Unreadable package"</string>
+    <string name="li_export_failed_129" formatted="false">"Export failed"</string>
+    <string name="li_pack_ready_130" formatted="false">"Pack ready"</string>
+    <string name="li_allow_links_icon_to_install_the_pack_131" formatted="false">"Allow Links Icon to install the pack created on this phone. Return here to confirm."</string>
+    <string name="li_settings_132" formatted="false">"Settings"</string>
+    <string name="li_android_could_not_open_the_installer_133" formatted="false">"Android could not open the installer."</string>
+    <string name="li_check_repository_and_branch_134" formatted="false">" · check repository and branch"</string>
+    <string name="li_use_owner_repository_branch_135" formatted="false">"Use owner/repository/branch"</string>
+    <string name="li_invalid_catalog_136" formatted="false">"Invalid catalog"</string>
+    <string name="li_invalid_index_137" formatted="false">"Invalid index"</string>
+    <string name="li_invalid_component_138" formatted="false">"Invalid component"</string>
+    <string name="li_invalid_download_139" formatted="false">"Invalid download · "</string>
+    <string name="li_catalog_synced_build_the_pack_to_app_140" formatted="false">"Catalog synced. Build the pack to apply it."</string>
+    <string name="li_github_catalog_141" formatted="false">"GitHub catalog"</string>
+    <string name="li_public_repository_owner_project_bran_142" formatted="false">"Public repository · owner/project/branch. After connecting, this section checks for changes every 24 hours when opened. Personal PNGs stay on your phone."</string>
+    <string name="li_sync_143" formatted="false">"Sync"</string>
+    <string name="li_offline_only_144" formatted="false">"Offline only"</string>
+    <string name="li_catalog_export_145" formatted="false">"Catalog export"</string>
+    <string name="li_edit_folder_146" formatted="false">"Edit folder"</string>
+    <string name="li_slot_147" formatted="false">"Slot "</string>
+    <string name="li_clear_148" formatted="false">"Clear"</string>
+    <string name="li_apk_release_not_found_149" formatted="false">"APK release not found"</string>
+    <string name="li_nlatest_release_150" formatted="false">"\nLatest release · "</string>
+    <string name="li_version_type_151" formatted="false">"Version type"</string>
+    <string name="li_custom_152" formatted="false">"Custom"</string>
+    <string name="li_custom_version_e_g_2_1_3_153" formatted="false">"Custom version, e.g. 2.1.3"</string>
+    <string name="li_version_to_publish_154" formatted="false">"Version to publish"</string>
+    <string name="li_continue_155" formatted="false">"Continue"</string>
+    <string name="li_choose_x_y_or_x_y_z_higher_than_156" formatted="false">"Choose X.Y or X.Y.Z higher than "</string>
+    <string name="li_y_up_to_99_z_up_to_999_157" formatted="false">" (Y up to 99, Z up to 999)."</string>
+    <string name="li_publish_links_icon_158" formatted="false">"Publish Links Icon "</string>
+    <string name="li_nthis_will_build_the_code_on_main_ev_159" formatted="false">"\nThis will build the code on main even if nothing else changed."</string>
+    <string name="li_publish_160" formatted="false">"Publish"</string>
+    <string name="li_request_sent_161" formatted="false">"Request sent"</string>
+    <string name="li_check_the_build_for_162" formatted="false">"Check the build for "</string>
+    <string name="li_on_github_163" formatted="false">" on GitHub."</string>
+    <string name="li_open_actions_164" formatted="false">"Open Actions"</string>
+    <string name="li_select_the_main_branch_to_publish_165" formatted="false">"Select the main branch to publish."</string>
+    <string name="li_publish_release_166" formatted="false">"Publish release"</string>
+    <string name="li_catalog_zip_167" formatted="false">"Catalog · ZIP"</string>
+    <string name="li_app_signed_apk_168" formatted="false">"App · signed APK"</string>
+    <string name="li_start_github_actions_169" formatted="false">"Start GitHub Actions?"</string>
+    <string name="li_the_catalog_will_only_be_published_i_170" formatted="false">"The catalog will only be published if it changed."</string>
+    <string name="li_publish_a_new_version_if_there_are_c_171" formatted="false">"Publish a new version if there are changes. Both signing secrets are required."</string>
+    <string name="li_the_token_needs_read_and_write_acces_172" formatted="false">" The token needs read and write access to Actions."</string>
+    <string name="li_start_173" formatted="false">"Start"</string>
+    <string name="li_follow_the_run_on_github_174" formatted="false">"Follow the run on GitHub."</string>
+    <string name="li_could_not_read_the_saved_token_recon_175" formatted="false">"Could not read the saved token. Reconnect GitHub."</string>
+    <string name="li_your_icons_176" formatted="false">"Your icons"</string>
+    <string name="li_find_an_app_and_import_a_png_177" formatted="false">"Find an app and import a PNG"</string>
+    <string name="li_generate_a_prompt_and_choose_outfits_178" formatted="false">"Generate a prompt and choose outfits"</string>
+    <string name="li_export_references_179" formatted="false">"Export references"</string>
+    <string name="li_catalog_examples_and_outfits_in_a_zi_180" formatted="false">"Catalog, examples and outfits in a ZIP"</string>
+    <string name="li_replace_token_181" formatted="false">"Replace token"</string>
+    <string name="li_connect_account_182" formatted="false">"Connect account"</string>
+    <string name="li_choose_a_repository_183" formatted="false">"Choose a repository"</string>
+    <string name="li_publish_changes_184" formatted="false">"Publish changes"</string>
+    <string name="li_no_local_changes_185" formatted="false">"No local changes"</string>
+    <string name="li_to_publish_186" formatted="false">" to publish"</string>
+    <string name="li_sync_or_switch_repository_187" formatted="false">"Sync or switch repository"</string>
+    <string name="li_build_apk_or_catalog_zip_188" formatted="false">"Build APK or catalog ZIP"</string>
+    <string name="li_create_a_fork_189" formatted="false">"Create a fork"</string>
+    <string name="li_open_github_in_browser_190" formatted="false">"Open GitHub in browser"</string>
+    <string name="li_privacy_and_access_191" formatted="false">"Privacy and access"</string>
+    <string name="li_remove_token_from_phone_192" formatted="false">"Remove token from phone"</string>
+    <string name="li_disable_studio_193" formatted="false">"Disable Studio"</string>
+    <string name="li_also_removes_your_local_token_194" formatted="false">"Also removes your local token"</string>
+    <string name="li_disable_studio_195" formatted="false">"Disable Studio?"</string>
+    <string name="li_remove_token_196" formatted="false">"Remove token?"</string>
+    <string name="li_reconnect_github_to_publish_again_yo_197" formatted="false">"Reconnect GitHub to publish again. Your icons stay on this phone."</string>
+    <string name="li_disable_198" formatted="false">"Disable"</string>
+    <string name="li_github_connected_199" formatted="false">"GitHub connected."</string>
+    <string name="li_destination_n_200" formatted="false">"Destination\n"</string>
+    <string name="li_n_nuse_catalog_to_change_forks_creat_201" formatted="false">"\n\nUse Catalog to change forks. Create a fine-grained token limited to this repository with read and write access to Contents."</string>
+    <string name="li_github_token_202" formatted="false">"GitHub token"</string>
+    <string name="li_remember_on_this_device_203" formatted="false">"Remember on this device"</string>
+    <string name="li_saved_with_android_keystore_encrypti_204" formatted="false">"Saved with Android Keystore encryption. Reconnect if the token expires or is revoked. Never share it in chat."</string>
+    <string name="li_connect_github_205" formatted="false">"Connect GitHub"</string>
+    <string name="li_create_token_206" formatted="false">"Create token"</string>
+    <string name="li_verify_207" formatted="false">"Verify"</string>
+    <string name="li_use_a_fine_grained_github_token_208" formatted="false">"Use a fine-grained GitHub token."</string>
+    <string name="li_account_lacks_write_access_209" formatted="false">"Account lacks write access."</string>
+    <string name="li_invalid_repository_210" formatted="false">"Invalid repository"</string>
+    <string name="li_token_rejected_or_expired_choose_rep_211" formatted="false">"Token rejected or expired. Choose Replace token or Connect account in Studio &amp; GitHub."</string>
+    <string name="li_check_the_branch_protections_and_rec_212" formatted="false">"Check the branch, protections and recent changes."</string>
+    <string name="li_check_the_repository_workflow_and_co_213" formatted="false">"Check the repository, workflow and Contents or Actions permissions."</string>
+    <string name="li_new_214" formatted="false">"New · "</string>
+    <string name="li_edit_215" formatted="false">"Edit · "</string>
+    <string name="li_use_app_or_tap_an_entry_and_import_a_216" formatted="false">"Use ＋ App or tap an entry and import a PNG. Then return here."</string>
+    <string name="li_choose_a_change_217" formatted="false">"Choose a change"</string>
+    <string name="li_saved_on_this_phone_n_218" formatted="false">" · saved on this phone\n"</string>
+    <string name="li_publish_this_icon_219" formatted="false">"Publish this icon?"</string>
+    <string name="li_keep_on_phone_220" formatted="false">"Keep on phone"</string>
+    <string name="li_destination_221" formatted="false">"Destination · "</string>
+    <string name="li_none_public_commit_with_png_and_inde_222" formatted="false">"\nOne public commit with PNG and index"</string>
+    <string name="li_catalog_and_launcher_component_223" formatted="false">", catalog and launcher component"</string>
+    <string name="li_category_224" formatted="false">"Category"</string>
+    <string name="li_publish_icon_225" formatted="false">"Publish icon?"</string>
+    <string name="li_publish_on_github_226" formatted="false">"Publish on GitHub"</string>
+    <string name="li_add_227" formatted="false">"Add "</string>
+    <string name="li_update_228" formatted="false">"Update "</string>
+    <string name="li_published_229" formatted="false">"Published · "</string>
+    <string name="li_nbuild_the_pack_to_update_theme_park_230" formatted="false">"\nBuild the pack to update Theme Park."</string>
+    <string name="li_app_name_and_purpose_231" formatted="false">"App name and purpose"</string>
+    <string name="li_characters_232" formatted="false">"Characters"</string>
+    <string name="li_rin_and_saber_233" formatted="false">"Rin and Saber"</string>
+    <string name="li_saber_and_sakura_234" formatted="false">"Saber and Sakura"</string>
+    <string name="li_rin_and_sakura_235" formatted="false">"Rin and Sakura"</string>
+    <string name="li_rin_saber_and_sakura_236" formatted="false">"Rin, Saber and Sakura"</string>
+    <string name="li_crimson_coat_and_uniform_237" formatted="false">"Crimson coat and uniform"</string>
+    <string name="li_red_turtleneck_with_white_cross_238" formatted="false">"Red turtleneck with white cross"</string>
+    <string name="li_blue_and_silver_armor_239" formatted="false">"Blue and silver armor"</string>
+    <string name="li_white_shirt_and_blue_skirt_240" formatted="false">"White shirt and blue skirt"</string>
+    <string name="li_school_uniform_241" formatted="false">"School uniform"</string>
+    <string name="li_pink_cardigan_242" formatted="false">"Pink cardigan"</string>
+    <string name="li_expression_243" formatted="false">"Expression"</string>
+    <string name="li_match_the_pose_244" formatted="false">"Match the pose"</string>
+    <string name="li_happy_245" formatted="false">"Happy"</string>
+    <string name="li_surprised_246" formatted="false">"Surprised"</string>
+    <string name="li_determined_247" formatted="false">"Determined"</string>
+    <string name="li_wink_248" formatted="false">"Wink"</string>
+    <string name="li_optional_pose_or_idea_249" formatted="false">"Optional pose or idea"</string>
+    <string name="li_multi_agent_prompt_250" formatted="false">"Multi-agent prompt"</string>
+    <string name="li_enter_the_app_name_251" formatted="false">"Enter the app name."</string>
+    <string name="li_the_pose_mentions_252" formatted="false">"The pose mentions "</string>
+    <string name="li_add_her_to_the_characters_or_change__253" formatted="false">". Add her to the characters or change the pose."</string>
+    <string name="li_prompt_and_images_254" formatted="false">"Prompt and images"</string>
+    <string name="li_export_zip_255" formatted="false">"Export ZIP"</string>
+    <string name="li_prompt_copied_attach_the_listed_imag_256" formatted="false">"Prompt copied. Attach the listed images and logo."</string>
+    <string name="li_apk_too_large_257" formatted="false">"APK too large"</string>
+    <string name="li_incomplete_download_258" formatted="false">"Incomplete download"</string>
+    <string name="li_invalid_download_address_259" formatted="false">"Invalid download address"</string>
+    <string name="li_language_260" formatted="false">"Language"</string>
+    <string name="li_system_default_261" formatted="false">"System default"</string>
+    <string name="li_back_to_gallery_262" formatted="false">"Back to gallery"</string>
+    <string name="li_waiting_for_android_confirmation_263" formatted="false">"Waiting for Android confirmation…"</string>
+    <string name="li_building_icon_pack_264" formatted="false">"Building icon pack…"</string>
+    <string name="li_syncing_catalog_265" formatted="false">"Syncing catalog…"</string>
+    <string name="li_checking_for_updates_266" formatted="false">"Checking for updates…"</string>
+    <string name="li_phone_267" formatted="false">"Phone"</string>
+    <string name="li_messages_268" formatted="false">"Messages"</string>
+    <string name="li_gallery_269" formatted="false">"Gallery"</string>
+    <string name="li_clock_270" formatted="false">"Clock"</string>
+    <string name="li_calculator_271" formatted="false">"Calculator"</string>
+    <string name="li_contacts_272" formatted="false">"Contacts"</string>
+    <string name="li_calendar_273" formatted="false">"Calendar"</string>
+    <string name="li_my_files_274" formatted="false">"My Files"</string>
+    <string name="li_voice_recorder_275" formatted="false">"Voice Recorder"</string>
+    <string name="li_folder_276" formatted="false">"Folder"</string>
+    <string name="li_all_apps_277" formatted="false">"All apps"</string>
+    <string name="li_google_photos_278" formatted="false">"Google Photos"</string>
+    <string name="li_microg_settings_279" formatted="false">"microG Settings"</string>
+</resources>

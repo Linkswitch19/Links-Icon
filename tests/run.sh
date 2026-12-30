@@ -29,3 +29,4 @@ java com.sun.tools.javac.Main -d "$t" app/src/main/java/it/arcana/sakura/chibi/A
 java -cp "$t" it.arcana.sakura.chibi.ApkDownloadTest
 java com.sun.tools.javac.Main -d "$t" app/src/main/java/it/arcana/sakura/chibi/Luna.java tests/LunaTest.java
 java -cp "$t" it.arcana.sakura.chibi.LunaTest
+python3 tests/check_language.py
